@@ -13,7 +13,7 @@
 
 ## Bekannte Fehler und Risiken
 - Eingabe nimmt unmögliche Aufnahmen an (z. B. 179).
-- Ungeprüft: Casting aus installierter Web-App; Darstellung auf 4:3-TV.
+- Ungeprüft: Casting aus installierter Web-App. TV vermutlich 16:9, noch nicht nachgemessen.
 
 ## Offen
 - Etappen: 2 Cast-Testversion, 3 Spiellogik + Tests, 4 Handy, 5 TV, 6 Cast vollständig, 7 Ansagen,
@@ -23,7 +23,7 @@
 ## Cast (Etappe 2)
 - Application ID CBFF89FC (unveröffentlicht, nur registriertes Testgerät).
 - `receiver.html` + `src/tv/` = TV, `src/cast/` = Protokoll und Sender, `src/phone/CastTest.tsx` = Testfeld.
-- Lokal geprüft: Bau, beide Seiten. Ungeprüft: echtes Casting mit Handy und Chromecast.
+- Lokal geprüft: Bau, beide Seiten. Am 30.12.2026 mit Handy und Chromecast getestet: funktioniert schnell und einwandfrei.
 
 ## Nächster Schritt
-- `etappe-2-cast` nach `main`, in GitHub Desktop «Push origin», am Handy testen.
+- Etappe 3: Spiellogik mit Tests (2 Spieler, 301/501, Bust, Legs, Sets, Rückgängig). Freigabe offen.
