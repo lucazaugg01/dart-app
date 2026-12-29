@@ -21,4 +21,6 @@
 - Für Etappe 2: Cast-Entwicklerkonto (5 USD), Seriennummer des Chromecasts, GitHub-Konto (HTTPS-Adresse).
 
 ## Nächster Schritt
-- Etappe 2: Chromecast-Testversion (eine Zahl vom Handy auf den TV). Freigabe offen.
+- Etappe 2 läuft. GitHub-Konto vorhanden, Bau-Anleitung `.github/workflows/pages.yml` angelegt (noch nie gelaufen).
+- Dann: `main` nachziehen, mit GitHub Desktop als `dart-app` veröffentlichen (nur mit Freigabe), Pages auf
+  «GitHub Actions» stellen, danach Cast-Entwicklerkonto.
