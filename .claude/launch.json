@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dart-app", "runtimeExecutable": "/usr/bin/ruby", "runtimeArgs": ["-run", "-e", "httpd", "entwurf", "--port=8347", "--bind-address=127.0.0.1"], "port": 8347 }
+    { "name": "dart-app", "runtimeExecutable": "/usr/local/bin/npm", "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"], "port": 5173 },
+    { "name": "entwurf", "runtimeExecutable": "/usr/bin/ruby", "runtimeArgs": ["-run", "-e", "httpd", "entwurf", "--port=8348", "--bind-address=127.0.0.1"], "port": 8348 }
   ]
 }

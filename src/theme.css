@@ -1,0 +1,21 @@
+/* Alle Farben an einem Ort. Dunkel ist Standard, hell folgt der Handy-Einstellung. */
+:root {
+  --bg: #101318;
+  --panel: #1c222b;
+  --text: #f4f6f8;
+  --player-1: #39a9ff;
+  --player-2: #ff9b54;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f6f8;
+    --panel: #ffffff;
+    --text: #101318;
+    color-scheme: light;
+  }
+}
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto, system-ui, sans-serif; }
+main { max-width: 460px; margin: 0 auto; padding: 16px; }
+ul { list-style: none; padding: 0; display: grid; gap: 12px; }
+li { background: var(--panel); border-left: 8px solid; border-radius: 12px; padding: 20px; font-size: 24px; }
