@@ -1,19 +1,47 @@
+import { useEffect, useState } from 'react';
+import { useCast } from '../cast/useCast';
+import { createMatch, type Config, type Match } from '../core/game';
 import { defaultPlayers } from '../core/players';
-import { CastTest } from './CastTest';
+import { Game } from './Game';
+import { Setup } from './Setup';
+import { loadMatch, saveMatch } from './storage';
+
+const defaultConfig: Config = { startScore: 501, out: 'double', legsPerSet: 2, setsToWin: 1, players: defaultPlayers };
 
 export function App() {
+  const [match, setMatch] = useState<Match | null>(loadMatch);
+  const [config, setConfig] = useState<Config>(() => match?.config ?? defaultConfig);
+  const cast = useCast();
+
+  useEffect(() => saveMatch(match), [match]);
+
   return (
     <main>
-      <h1>Dart-Scorer</h1>
-      <p>Grundgerüst läuft.</p>
-      <ul>
-        {defaultPlayers.map((player, index) => (
-          <li key={player.id} style={{ borderColor: `var(--player-${(index % 2) + 1})` }}>
-            {player.name}
-          </li>
-        ))}
-      </ul>
-      <CastTest />
+      <div className="cast">
+        {cast.status === 'connected' || cast.status === 'disconnected' ? (
+          <button onClick={cast.connect}>
+            <span className={`dot ${cast.status}`} />
+            {cast.status === 'connected' ? 'TV verbunden' : 'Mit TV verbinden'}
+          </button>
+        ) : (
+          <span>{cast.status === 'loading' ? 'Chromecast wird gesucht …' : 'Kein Chromecast in diesem Browser'}</span>
+        )}
+        {cast.error && <span role="alert">{cast.error}</span>}
+      </div>
+      {match ? (
+        // Bis zum TV-Scoreboard (Etappe 5) zeigt der Fernseher die zuletzt eingetragenen Punkte.
+        <Game match={match} onChange={setMatch} onScore={cast.send} onQuit={() => setMatch(null)} />
+      ) : (
+        <Setup
+          config={config}
+          onChange={setConfig}
+          onStart={() => {
+            const players = config.players.map((p, i) => ({ ...p, name: p.name.trim() || `Spieler ${i + 1}` }));
+            setConfig({ ...config, players });
+            setMatch(createMatch({ ...config, players }));
+          }}
+        />
+      )}
     </main>
   );
 }

@@ -22,14 +22,19 @@
 
 ## Cast (Etappe 2)
 - Application ID CBFF89FC (unveröffentlicht, nur registriertes Testgerät).
-- `receiver.html` + `src/tv/` = TV, `src/cast/` = Protokoll und Sender, `src/phone/CastTest.tsx` = Testfeld.
+- `receiver.html` + `src/tv/` = TV, `src/cast/` = Protokoll und Sender, Testfeld seit Etappe 4 ersetzt.
 - Lokal geprüft: Bau, beide Seiten. Am 30.12.2026 mit Handy und Chromecast getestet: funktioniert schnell und einwandfrei.
 
 ## Spiellogik (Etappe 3)
 - `src/core/darts.ts` (mögliche Würfe), `src/core/game.ts` (301/501, Bust, Legs, Sets, Rückgängig, Average).
 - Stand = Einstellungen + Liste der Aufnahmen; alles andere wird berechnet.
-- Anwurf wechselt nach jedem Leg. Tests: `npm test` (9 bestanden). Noch nicht in der Oberfläche.
-- Offen: Cricket, Speichern.
+- Anwurf wechselt nach jedem Leg. Tests: `npm test` (9 bestanden). 
+- Offen: Cricket.
+
+## Handy (Etappe 4)
+- `src/phone/`: Spielstart, Eingabe, Finish-Frage, Rückgängig/Korrigieren, Sieger, Speichern.
+- TV zeigt bis Etappe 5 nur die zuletzt eingetragenen Punkte.
+- Offen: Checkout-Vorschlag, Statistik über mehrere Spiele, Hell/Dunkel-Schalter (folgt jetzt dem System).
 
 ## Nächster Schritt
-- Etappe 4: Handy-Oberfläche mit der Spiellogik verbinden. Freigabe offen.
+- `etappe-4-handy` nach `main`, «Push origin», am Handy testen. Danach Etappe 5 (TV-Scoreboard).
