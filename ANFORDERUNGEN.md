@@ -1,0 +1,32 @@
+# Anforderungen (Zusammenfassung)
+
+## App
+- Android zuerst. Orientierung an DartCounter (Aufbau, Bedienung, Zahlendarstellung), farbiger und eigener.
+- Handy = Eingabe, Chromecast (klassischer Dongle) = eigenes TV-Scoreboard. Keine Bildschirmspiegelung.
+- Dark und Light Mode. Dark: Hintergrund #101318, Karten #1C222B, Spieler 1 #39A9FF, Spieler 2 #FF9B54.
+  Light: Hintergrund #F4F6F8, Karten #FFFFFF.
+
+## Spiel
+- 301, 501, Legs, Sets, Bust, Spielerwechsel, Rückgängig und Korrigieren.
+- Aus dem früheren Plan, noch nicht widerrufen: Cricket, Single/Double Out, Checkout-Vorschlag,
+  Statistiken über mehrere Spiele, Speichern, offline.
+
+## Handy
+- Nur der aktive Spieler (Avatar, Name), Eingabepanel, Spielstand, Cast-Verbindungsstatus. Einhändig bedienbar.
+
+## TV
+- Alle Spieler gleichzeitig: Avatar, Name, Rest, Average, höchste Aufnahme; aktiver Spieler deutlich.
+- 16:9 und 4:3, aus Distanz lesbar, nichts abgeschnitten.
+
+## Chromecast
+- Cast Sender und eigener Web Receiver. Nach Unterbruch wird der Stand wiederhergestellt.
+
+## Ton
+- Jede Aufnahme wird auf Englisch über den TV angesagt, nie doppelt. Sprachpakete austauschbar.
+- Später: Pub Score, Ton, Ton-plus, Maximum, Big Fish, Shanghai, Bust, Game Shot (nur regelkonform).
+
+## Später
+- Avatare: zuerst zufällig und gespeichert (möglichst keine doppelten), später Baukasten aus Grafikebenen
+  (Kopf, Haut, Augen, Nase, Mund, Haare, Kopfbedeckung, Accessoires) mit Zufallsgenerator.
+- Animationen erst nach den Grundfunktionen.
+- Idee aus früherer Sitzung: Login, Online-Statistiken, Spielen auf mehreren Handys.

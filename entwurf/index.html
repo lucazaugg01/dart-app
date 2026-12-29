@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="de-CH" data-farbe="blau">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1422">
+<title>Dart-Zähler (Entwurf)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Nur für den Entwurf: Umschalter zwischen den Bildschirmen. Fällt später weg. -->
+<nav class="entwurf" aria-label="Entwurf: Bildschirm wählen">
+  <select id="wahl" aria-label="Bildschirm">
+    <option value="start">1. Start</option>
+    <option value="x01">2. 501 mit 2 Spielern</option>
+    <option value="x01-6">3. 501 mit 6 Spielern</option>
+    <option value="finish">4. Finish-Frage</option>
+    <option value="cricket">5. Cricket mit 2 Spielern</option>
+    <option value="cricket-6">6. Cricket mit 6 Spielern</option>
+    <option value="sieger">7. Sieger</option>
+    <option value="statistik">8. Statistik</option>
+  </select>
+  <select id="farbe" aria-label="Farbvariante">
+    <option value="blau">Nachtblau</option>
+    <option value="graphit">Graphit</option>
+    <option value="tanne">Tannengrün</option>
+  </select>
+</nav>
+
+<svg hidden>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6M12 20V4M19 20v-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-del" viewBox="0 0 24 24"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></symbol>
+</svg>
+
+<main>
+
+<!-- START -->
+<section class="schirm" id="s-start">
+  <header class="kopf"><h1>Neues Spiel</h1><button class="leise" data-zu="statistik"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Statistik</button></header>
+  <div class="inhalt">
+    <div class="wahl gross" role="group" aria-label="Spiel" id="spielwahl">
+      <button aria-pressed="false">301</button><button aria-pressed="true">501</button><button aria-pressed="false">Cricket</button>
+    </div>
+    <div class="karte">
+    <div class="zeile" id="outzeile"><span>Out</span><div class="wahl" role="group" aria-label="Beenden mit" id="outwahl">
+      <button aria-pressed="false">Single</button><button aria-pressed="true">Double</button>
+    </div></div>
+    <div class="zeile"><span>Legs pro Set</span>
+      <div class="zaehler"><button aria-label="Weniger Legs"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output>2</output><button aria-label="Mehr Legs"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+    <div class="zeile"><span>Sets zum Sieg</span>
+      <div class="zaehler"><button aria-label="Weniger Sets"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output>1</output><button aria-label="Mehr Sets"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+    </div>
+
+    <h2>Spieler</h2>
+    <div class="karte">
+    <ol id="spielerliste"></ol>
+    <button class="hinzu" id="hinzu"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Spieler hinzufügen</button>
+    </div>
+    <div class="bekannt" id="bekannt" aria-label="Bekannte Namen"></div>
+  </div>
+  <footer><button class="haupt" id="los">Spiel starten</button></footer>
+</section>
+
+<!-- 301 / 501 -->
+<section class="schirm" id="s-x01" hidden>
+  <header class="kopf"><p><b>501</b> Double Out</p><button class="leise" data-zu="start"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Beenden</button></header>
+  <div class="dran">
+    <div class="dran-oben"><div class="wer"><strong id="d-name"></strong><span>Legs <b>1</b></span></div><div class="rest" id="d-rest"></div></div>
+    <dl>
+      <div><dt>Aufnahme</dt><dd id="d-auf"></dd></div>
+      <div><dt>Letzte</dt><dd id="d-letzte"></dd></div>
+      <div><dt>Average</dt><dd id="d-avg"></dd></div>
+    </dl>
+    <div class="checkout"><span>Checkout</span><div id="d-check"></div></div>
+  </div>
+  <div class="andere" id="andere"></div>
+  <div class="eingabe"><span>Punkte der Aufnahme</span><output id="summe">0</output></div>
+  <div class="tasten" id="tasten">
+    <button>1</button><button>2</button><button>3</button>
+    <button>4</button><button>5</button><button>6</button>
+    <button>7</button><button>8</button><button>9</button>
+    <button class="neben">Miss</button><button>0</button><button class="neben" aria-label="Letzte Ziffer löschen" data-t="del"><svg class="icon" aria-hidden="true"><use href="#i-del"/></svg></button>
+  </div>
+  <div class="aktion"><button class="zurueck"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Rückgängig</button><button class="haupt" id="ok">Eintragen</button></div>
+
+  <div class="blende" id="finish" hidden>
+    <div class="blatt" role="dialog" aria-labelledby="f-titel">
+      <h2 id="f-titel">Anna checkt 40</h2>
+      <p>Mit welchem Dart war das Doppel getroffen?</p>
+      <div class="drei"><button data-zu="sieger">1. Dart</button><button data-zu="sieger">2. Dart</button><button data-zu="sieger">3. Dart</button></div>
+      <button class="bust" data-zu="x01">Kein Doppel, also Bust</button>
+      <button class="leise" data-zu="x01">Eingabe ändern</button>
+    </div>
+  </div>
+</section>
+
+<!-- CRICKET -->
+<section class="schirm" id="s-cricket" hidden>
+  <header class="kopf"><p><b>Anna</b> Treffer pro Aufnahme 2.1</p><button class="leise" data-zu="start"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Beenden</button></header>
+  <div class="tafel"><table id="tafel"></table></div>
+  <div class="darts" aria-label="Darts dieser Aufnahme"><span class="voll">T20</span><span class="voll">19</span><span>3. Dart</span></div>
+  <div class="wahl" role="group" aria-label="Ring">
+    <button aria-pressed="true">Single</button><button aria-pressed="false">Double</button><button aria-pressed="false">Triple</button>
+  </div>
+  <div class="tasten vier">
+    <button>20</button><button>19</button><button>18</button><button>17</button>
+    <button>16</button><button>15</button><button>Bull</button><button class="neben">Miss</button>
+  </div>
+  <div class="aktion"><button class="zurueck"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Rückgängig</button><button class="haupt">Weiter</button></div>
+</section>
+
+<!-- SIEGER -->
+<section class="schirm" id="s-sieger" hidden>
+  <div class="inhalt sieg">
+    <svg class="scheibe" id="scheibe" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+    <h1>Anna gewinnt</h1>
+    <p class="stand">2 : 1 Legs</p>
+    <div class="karte">
+    <table class="vergleich">
+      <thead><tr><td></td><th scope="col">Anna</th><th scope="col">Beat</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Average</th><td class="besser">71.6</td><td>64.3</td></tr>
+        <tr><th scope="row">Höchste Aufnahme</th><td>140</td><td class="besser">180</td></tr>
+        <tr><th scope="row">Höchstes Finish</th><td class="besser">86</td><td>52</td></tr>
+        <tr><th scope="row">180er</th><td>0</td><td class="besser">1</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <footer>
+    <button class="haupt" data-zu="x01">Nochmals spielen</button>
+    <div class="paar">
+    <button class="zurueck" data-zu="finish"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Rückgängig</button>
+    <button class="zurueck" data-zu="start">Neues Spiel</button>
+    </div>
+  </footer>
+</section>
+
+<!-- STATISTIK -->
+<section class="schirm" id="s-statistik" hidden>
+  <header class="kopf"><h1>Statistik</h1><button class="leise" data-zu="start"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>Zurück</button></header>
+  <div class="inhalt">
+    <div class="wahl" role="group" aria-label="Spieler">
+      <button aria-pressed="true">Anna</button><button aria-pressed="false">Beat</button><button aria-pressed="false">Carla</button>
+    </div>
+    <div class="karte bilanz">
+      <div class="quote"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="spur" cx="56" cy="56" r="50"/><circle class="wert" cx="56" cy="56" r="50" pathLength="100" stroke-dasharray="60.9 100"/></svg>61 %</div>
+      <p><b>14 Siege</b>in 23 Spielen</p>
+    </div>
+    <h2>301 und 501</h2>
+    <dl class="werte">
+      <div><dt>Average</dt><dd>58.4</dd></div>
+      <div><dt>Höchste Aufnahme</dt><dd>180</dd></div>
+      <div><dt>Höchstes Finish</dt><dd>121</dd></div>
+      <div><dt>180er</dt><dd>2</dd></div>
+    </dl>
+    <h2>Cricket</h2>
+    <dl class="werte"><div class="breit"><dt>Treffer pro Aufnahme</dt><dd>2.1</dd></div></dl>
+  </div>
+</section>
+
+</main>
+<script src="entwurf.js"></script>
+</body>
+</html>
