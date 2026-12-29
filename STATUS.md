@@ -25,5 +25,11 @@
 - `receiver.html` + `src/tv/` = TV, `src/cast/` = Protokoll und Sender, `src/phone/CastTest.tsx` = Testfeld.
 - Lokal geprüft: Bau, beide Seiten. Am 30.12.2026 mit Handy und Chromecast getestet: funktioniert schnell und einwandfrei.
 
+## Spiellogik (Etappe 3)
+- `src/core/darts.ts` (mögliche Würfe), `src/core/game.ts` (301/501, Bust, Legs, Sets, Rückgängig, Average).
+- Stand = Einstellungen + Liste der Aufnahmen; alles andere wird berechnet.
+- Anwurf wechselt nach jedem Leg. Tests: `npm test` (9 bestanden). Noch nicht in der Oberfläche.
+- Offen: Cricket, Speichern.
+
 ## Nächster Schritt
-- Etappe 3: Spiellogik mit Tests (2 Spieler, 301/501, Bust, Legs, Sets, Rückgängig). Freigabe offen.
+- Etappe 4: Handy-Oberfläche mit der Spiellogik verbinden. Freigabe offen.
