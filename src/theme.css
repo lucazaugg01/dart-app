@@ -8,7 +8,7 @@
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not(.tv-root) {
     --bg: #f4f6f8;
     --panel: #ffffff;
     --text: #101318;
@@ -19,3 +19,13 @@ body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto
 main { max-width: 460px; margin: 0 auto; padding: 16px; }
 ul { list-style: none; padding: 0; display: grid; gap: 12px; }
 li { background: var(--panel); border-left: 8px solid; border-radius: 12px; padding: 20px; font-size: 24px; }
+button, input { font: inherit; font-size: 20px; min-height: 52px; border-radius: 12px; border: 1px solid var(--player-1); padding: 0 16px; background: var(--panel); color: var(--text); }
+button:disabled { opacity: 0.4; }
+form { display: flex; gap: 8px; margin-top: 12px; }
+input { flex: 1; min-width: 0; }
+
+/* TV: in vmin, damit es auf 16:9 und 4:3 passt */
+body.tv { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+body.tv h1 { font-size: 7vmin; margin: 0; }
+body.tv output { font-size: 45vmin; font-weight: 700; line-height: 1.1; color: var(--player-1); }
+body.tv p { font-size: 5vmin; margin: 0; }

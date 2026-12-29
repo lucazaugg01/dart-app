@@ -1,4 +1,5 @@
 import { defaultPlayers } from '../core/players';
+import { CastTest } from './CastTest';
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
           </li>
         ))}
       </ul>
+      <CastTest />
     </main>
   );
 }

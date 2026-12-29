@@ -20,7 +20,10 @@
   8 Avatare, Ereignisse, Animationen.
 - Für Etappe 2: Cast-Entwicklerkonto (5 USD), Seriennummer des Chromecasts, GitHub-Konto (HTTPS-Adresse).
 
+## Cast (Etappe 2)
+- Application ID CBFF89FC (unveröffentlicht, nur registriertes Testgerät).
+- `receiver.html` + `src/tv/` = TV, `src/cast/` = Protokoll und Sender, `src/phone/CastTest.tsx` = Testfeld.
+- Lokal geprüft: Bau, beide Seiten. Ungeprüft: echtes Casting mit Handy und Chromecast.
+
 ## Nächster Schritt
-- Etappe 2 läuft. GitHub-Konto vorhanden, Bau-Anleitung `.github/workflows/pages.yml` angelegt (noch nie gelaufen).
-- Dann: `main` nachziehen, mit GitHub Desktop als `dart-app` veröffentlichen (nur mit Freigabe), Pages auf
-  «GitHub Actions» stellen, danach Cast-Entwicklerkonto.
+- `etappe-2-cast` nach `main`, in GitHub Desktop «Push origin», am Handy testen.
