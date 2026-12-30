@@ -40,5 +40,9 @@
 - Am Computer in 16:9 und 4:3 geprüft (`window.showBoard` im Entwicklungsmodus). Ungeprüft: echter Chromecast,
   Flüssigkeit der Animation dort.
 
+## TV-Feedback (30.12.2026, Chromecast an 16:9-TV getestet, läuft)
+- Punkte-Einblendung entfernen; keine dunklen Kästen hinter den Ziffern; Design weniger schlicht; andere Animation.
+- Vorschau: `entwurf/tv-stile.html` (3 Stile: Formen, Comic, Arena; 3 Animationen: Rollen, Countdown, Aufprall).
+
 ## Nächster Schritt
-- `etappe-5-tv` nach `main`, «Push origin», am Fernseher testen.
+- Nutzer wählt Stil und Animation, dann in `src/tv/` umsetzen. Danach Etappe 7 (Ansagen).
