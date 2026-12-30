@@ -15,71 +15,65 @@
   #frame { margin: 0 auto; overflow: hidden; }
   #stage { width: 1280px; height: 720px; transform-origin: 0 0; position: relative; overflow: hidden; }
 
-  header { position: absolute; top: 0; left: 0; width: 100%; height: 76px; display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 600; letter-spacing: .5px; z-index: 3; }
-  .player { position: absolute; top: 0; width: 640px; height: 720px; text-align: center; transition: background-color .6s, color .6s, opacity .6s; }
-  .player.p1 { left: 0; }
-  .player.p2 { left: 640px; }
-  .inner { position: relative; height: 100%; padding-top: 100px; }
+  /* Farbpaare: c = Spielerfarbe, l = helle Fassung für dunklen Grund */
+  .blau  { --c1: #2a5bc4; --c2: #d95032; --l1: #7ea6ff; --l2: #ff8a6b; }
+  .wald  { --c1: #1f6b52; --c2: #b8740f; --l1: #62c9a2; --l2: #f0b44c; }
+  .beere { --c1: #5b3fa8; --c2: #c83c66; --l1: #b49bff; --l2: #ff86a8; }
+
+  #stage { background: #f4eee2; --off: #e7dfcf; --ink: #fff8ea; }
+  header { position: absolute; top: 0; left: 0; width: 100%; height: 76px; display: flex; align-items: center; justify-content: center; color: #1d1d1f; font-size: 27px; font-weight: 700; letter-spacing: 1px; }
+  .player { position: absolute; top: 76px; height: 624px; width: 600px; border-radius: 40px; overflow: hidden; text-align: center; background: var(--off); transition: background-color .6s, color .6s, left .6s, width .6s; }
+  .p1 { left: 28px; color: var(--c1); }
+  .p2 { left: 652px; color: var(--c2); }
+  .p1.on { background: var(--c1); color: var(--ink); }
+  .p2.on { background: var(--c2); color: var(--ink); }
+  .inner { position: relative; height: 100%; padding-top: 40px; }
+  .inner > * { position: relative; }
   .name { display: flex; align-items: center; justify-content: center; gap: 18px; height: 80px; font-size: 44px; font-weight: 700; }
   .name svg { width: 72px; height: 72px; }
   .score { height: 300px; display: flex; align-items: center; justify-content: center; font-size: 236px; line-height: 1; font-weight: 800; letter-spacing: -8px; }
   .legs { height: 50px; font-size: 28px; font-weight: 600; }
   .stats { display: flex; justify-content: center; margin-top: 28px; }
-  .stats div { width: 160px; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .stats div { width: 150px; height: 112px; margin: 0 12px; border-top: 4px solid currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .stats small { font-size: 21px; font-weight: 500; }
   .stats b { font-size: 44px; font-weight: 700; }
 
-  /* 1 Diagonal: wie Arena, aber alles gerade und ohne Streifen */
-  .diagonal header { color: #fff; }
-  .diagonal .p1 { width: 690px; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); background: #1b2a4a; color: #8fa3c8; }
-  .diagonal .p2 { left: 590px; width: 690px; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); background: #45251f; color: #c49a91; }
-  .diagonal .p1.on { background: #2f6fed; color: #fff; }
-  .diagonal .p2.on { background: #ee5a36; color: #fff; }
-  .diagonal .stats div + div { border-left: 2px solid currentColor; }
+  /* 2 Bühne: die aktive Karte wird breiter */
+  .buehne .p1 { width: 444px; }
+  .buehne .p2 { left: 496px; width: 756px; }
+  .buehne .p1.on { width: 756px; }
+  .buehne .p1.on ~ .p2 { left: 808px; width: 444px; }
+  .buehne .score { font-size: 210px; transition: font-size .6s; }
+  .buehne .on .score { font-size: 290px; }
+  .buehne .stats div { width: 120px; margin: 0 8px; }
+  .buehne .on .stats div { width: 190px; margin: 0 16px; }
 
-  /* 2 Verlauf: weiche Farbverläufe, grosser heller Kreis */
-  .verlauf .p1 { background: linear-gradient(160deg, #3a86ff, #5b3fd6); }
-  .verlauf .p2 { background: linear-gradient(200deg, #ff8a3d, #e0366f); }
-  .verlauf .player:not(.on) { opacity: .34; }
-  .verlauf .inner::before { content: ''; position: absolute; left: 80px; top: 120px; width: 480px; height: 480px; border-radius: 50%; background: rgba(255,255,255,.09); }
-  .verlauf .inner > * { position: relative; }
-  .verlauf .stats { gap: 14px; }
-  .verlauf .stats div { background: rgba(255,255,255,.15); border-radius: 26px; }
+  /* 3 Formen: grosser Kreis und Halbkreise wie auf einem Plakat */
+  .formen .inner::before, .formen .inner::after { content: ''; position: absolute; border-radius: 50%; background: currentColor; }
+  .formen .inner::before { width: 430px; height: 430px; left: 85px; top: 97px; opacity: .12; }
+  .formen .inner::after { width: 240px; height: 240px; right: -120px; top: -120px; opacity: .22; }
+  .formen .stats div { border: 0; width: 124px; height: 124px; border-radius: 50%; margin: 0 14px; background: #f4eee2; color: #1d1d1f; }
+  .formen .stats b { font-size: 36px; }
+  .formen .stats small { font-size: 18px; }
 
-  /* 3 Blöcke: Karten in abgestimmten Farben */
-  .bloecke { background: #16181d; }
-  .bloecke .player { padding: 86px 12px 20px 24px; }
-  .bloecke .p2 { padding: 86px 24px 20px 12px; }
-  .bloecke .inner { padding-top: 0; }
-  .bloecke .name { height: 100px; background: #f3ead8; color: #16181d; border-radius: 28px 28px 8px 8px; }
-  .bloecke .score { height: 290px; margin-top: 8px; border-radius: 8px; background: #252932; color: #7d8494; transition: background-color .6s, color .6s; }
-  .bloecke .legs { margin-top: 8px; height: 60px; line-height: 60px; border-radius: 8px; background: #252932; color: #9aa1b0; }
-  .bloecke .stats { margin-top: 8px; gap: 8px; }
-  .bloecke .stats div { flex: 1; height: 140px; border-radius: 8px 8px 28px 28px; color: #16181d; }
-  .bloecke .stats div:nth-child(1) { background: #f2c14e; }
-  .bloecke .stats div:nth-child(2) { background: #7fc8a9; }
-  .bloecke .stats div:nth-child(3) { background: #c3aef0; }
-  .bloecke .p1.on .score { background: #2f6fed; color: #fff; }
-  .bloecke .p2.on .score { background: #ee5a36; color: #fff; }
-
-  /* 4 Poster: helles Creme, die aktive Seite ist voll farbig */
-  .poster { background: #f4eee2; }
-  .poster header { color: #1d1d1f; }
-  .poster .player { top: 76px; height: 624px; width: 600px; border-radius: 40px; }
-  .poster .p1 { left: 28px; color: #2a5bc4; background: #e7dfcf; }
-  .poster .p2 { left: 652px; color: #c2472a; background: #e7dfcf; }
-  .poster .p1.on { background: #2a5bc4; color: #fff8ea; }
-  .poster .p2.on { background: #d95032; color: #fff8ea; }
-  .poster .inner { padding-top: 40px; }
-  .poster .stats div { border-top: 4px solid currentColor; width: 150px; margin: 0 12px; }
+  /* 4 Nacht: derselbe Aufbau auf dunklem Grund, angenehm im dunklen Zimmer */
+  #stage.nacht { background: #131418; --off: #212228; --ink: #fff8ea; }
+  .nacht header { color: #f4eee2; }
+  .nacht .p1 { color: var(--l1); }
+  .nacht .p2 { color: var(--l2); }
+  .nacht .p1.on, .nacht .p2.on { color: var(--ink); }
 </style>
 </head>
 <body>
 <nav>
-  <button data-style="diagonal" class="sel">1 Diagonal</button>
-  <button data-style="verlauf">2 Verlauf</button>
-  <button data-style="bloecke">3 Blöcke</button>
-  <button data-style="poster">4 Poster</button>
+  <button data-layout="klassik" class="sel">1 Klassik</button>
+  <button data-layout="buehne">2 Bühne</button>
+  <button data-layout="formen">3 Formen</button>
+  <button data-layout="nacht">4 Nacht</button>
+  <span></span>
+  <button data-color="blau" class="sel">A Blau/Orange</button>
+  <button data-color="wald">B Grün/Senf</button>
+  <button data-color="beere">C Violett/Beere</button>
   <span></span>
   <button class="go" id="throw">Wurf ▶</button>
 </nav>
@@ -147,10 +141,13 @@ async function throwDarts() {
   busy = false;
 }
 
-document.querySelectorAll('[data-style]').forEach((b) => {
+const look = { layout: 'klassik', color: 'blau' };
+document.querySelectorAll('[data-layout], [data-color]').forEach((b) => {
   b.onclick = () => {
-    document.querySelectorAll('[data-style]').forEach((x) => x.classList.toggle('sel', x === b));
-    stage.className = b.dataset.style;
+    const kind = b.dataset.layout ? 'layout' : 'color';
+    document.querySelectorAll(`[data-${kind}]`).forEach((x) => x.classList.toggle('sel', x === b));
+    look[kind] = b.dataset[kind];
+    stage.className = `${look.layout} ${look.color}`;
   };
 });
 document.getElementById('throw').onclick = throwDarts;
@@ -163,7 +160,7 @@ function fit() {
   frame.style.height = `${720 * scale}px`;
 }
 addEventListener('resize', fit);
-stage.className = 'diagonal';
+stage.className = 'klassik blau';
 players.forEach(show);
 highlight();
 fit();

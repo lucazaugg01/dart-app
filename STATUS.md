@@ -47,5 +47,8 @@
 - Runde 2: Zahlen gerade, Animation = Countdown ohne Pulsieren. Neue Stile in derselben Datei:
   Diagonal, Verlauf, Blöcke, Poster.
 
+- Runde 3: Nutzer gefällt «Poster» sehr. Vorschau zeigt nun 4 Aufbauten (Klassik, Bühne, Formen, Nacht)
+  und 3 Farbpaare (Blau/Orange, Grün/Senf, Violett/Beere).
+
 ## Nächster Schritt
-- Nutzer wählt den Stil, dann in `src/tv/` umsetzen. Danach Etappe 7 (Ansagen).
+- Nutzer wählt Aufbau + Farbpaar, dann in `src/tv/` umsetzen. Danach Etappe 7 (Ansagen).
