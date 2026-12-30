@@ -55,5 +55,9 @@
 - Runde 5: Creme war zu hell → dunkler Grund. Gleiten nur noch mit `transform`/`opacity` (flüssiger).
   Am Chromecast noch ungeprüft (Branch `tv-fluessig`).
 
+- Runde 6: Oberfläche wirkte «nach KI» (Schrift, runde Karten, Symmetrie). Gewählt: Gerät im Braun-Stil,
+  schmale hohe Zahlen, Hauptanzeige links/Gegner rechts, Anthrazit + Orange. Entwurf: `entwurf/tv-geraet.html`
+  (Barlow Condensed, Bebas Neue, Oswald; Lampe, Signal, Skala).
+
 ## Nächster Schritt
-- `tv-fluessig` nach `main`, «Push origin», am Fernseher testen. Danach Etappe 7 (Score-Ansagen).
+- Nutzer wählt Schrift und Variante, dann in `src/tv/` umsetzen. `tv-fluessig` ist noch nicht in `main`.
