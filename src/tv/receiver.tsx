@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { CAST_NAMESPACE, type Board, type StateMessage } from '../cast/protocol';
+import '@fontsource/oswald/latin-400.css';
+import '@fontsource/oswald/latin-600.css';
 import '../theme.css';
 import './tv.css';
 import { Scoreboard } from './Scoreboard';

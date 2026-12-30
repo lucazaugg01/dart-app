@@ -36,7 +36,7 @@
 - Offen: Checkout-Vorschlag, Statistik über mehrere Spiele, Hell/Dunkel-Schalter (folgt jetzt dem System).
 
 ## TV (Etappe 5)
-- `src/tv/`: Scoreboard (Stil «Poster Nacht/Bühne», Countdown); Handy sendet den ganzen Stand (`src/cast/protocol.ts`). Blau/Orange, Farben in `theme.css`.
+- `src/tv/`: Scoreboard (Stil «Gerät», Oswald, Bühne, Checkout); Handy sendet den ganzen Stand (`src/cast/protocol.ts`). Blau/Orange, Farben in `theme.css`.
 - Am Computer in 16:9 und 4:3 geprüft (`window.showBoard` im Entwicklungsmodus). Ungeprüft: echter Chromecast,
   Flüssigkeit der Animation dort.
 
@@ -65,5 +65,8 @@
 - Runde 8: Bühnen-Animation (Seiten bleiben, Werfer breit), 3 Statistiken ohne «Höchste», Bust/Leg/Sieg an der
   Checkout-Stelle, Spielart nur auf dem Handy. Design unverändert, in `entwurf/tv-geraet.html`.
 
+- Freigegebener Geräte-Entwurf in `src/tv/` umgesetzt (Branch `tv-geraet`), Checkout in `src/core/darts.ts`.
+  11 Tests. Am Chromecast noch ungeprüft.
+
 ## Nächster Schritt
-- Nutzer gibt Entwurf frei, dann in `src/tv/` umsetzen (Oswald als @fontsource-Paket). `tv-fluessig` nicht in `main`.
+- `tv-geraet` nach `main`, «Push origin», am Fernseher testen. Danach Etappe 7 (Score-Ansagen).

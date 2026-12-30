@@ -1,42 +1,49 @@
-/* Stil "Poster / Bühne". Masse in vw/vh, damit 16:9 und 4:3 passen.
-   Keine neueren CSS-Funktionen (älterer Chromecast). */
+/* Stil "Gerät". Feste Fläche von 1280 x 720, die als Ganzes skaliert wird.
+   Bewegt wird mit transform/opacity, das läuft auch auf älteren Chromecasts flüssig. */
 html, body, #root { margin: 0; height: 100%; overflow: hidden; }
-body { background: var(--tv-bg); color: var(--tv-ink); font-family: Roboto, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+body { background: var(--tv-bg); color: var(--tv-ink); font-family: 'Oswald', sans-serif; font-variant-numeric: tabular-nums; }
+.tv-stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; overflow: hidden; }
+.tv-stage * { box-sizing: border-box; }
 
-.tv-wait { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.tv-wait h1 { font-size: 10vmin; margin: 0; color: var(--tv-p1-text); }
-.tv-wait p { font-size: 5vmin; }
+.tv-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tv-wait h1 { font-size: 90px; margin: 0; color: var(--tv-accent); }
+.tv-wait p { font-size: 36px; color: var(--tv-dim); }
 
-.tv-board { height: 100%; display: flex; flex-direction: column; }
-.tv-board header { height: 11vh; line-height: 11vh; text-align: center; font-size: 3.8vmin; font-weight: 700; white-space: nowrap; }
-.tv-players { flex: 1; min-height: 0; position: relative; margin-bottom: 2.8vh; }
+.split { position: absolute; left: 0; top: 0; width: 2px; height: 720px; background: var(--tv-line); transition: transform 0.9s cubic-bezier(0.55, 0, 0.2, 1); }
 
-/* Wer dran ist, bekommt die breitere und farbige Karte. */
-.tv-players section { position: absolute; top: 0; bottom: 0; left: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1), color 0s linear 0.3s; }
-.tv-players section.p1 { color: var(--tv-p1-text); }
-.tv-players section.p2 { color: var(--tv-p2-text); }
-.tv-players section.on { color: var(--tv-light); }
-.tv-back, .tv-content { position: absolute; top: 0; bottom: 0; left: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1); }
-.tv-back { width: 100%; border-radius: 5.5vmin; overflow: hidden; background: var(--tv-card); transform-origin: left center; }
-/* Die Farbe wird nur ein- und ausgeblendet. */
-.tv-back::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity 0.7s; }
-.p1 .tv-back::after { background: var(--tv-p1); }
-.p2 .tv-back::after { background: var(--tv-p2); }
-.on .tv-back::after { opacity: 1; }
-.tv-content { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* Name und Rest: gross beim Werfer, sonst klein */
+.head { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.9s cubic-bezier(0.55, 0, 0.2, 1); }
+.name { position: absolute; left: 44px; top: 16px; font-size: 64px; font-weight: 600; white-space: nowrap; line-height: 1.3; }
+.rest { position: absolute; left: 40px; top: 108px; font-size: 330px; line-height: 340px; font-weight: 600; white-space: nowrap; color: var(--tv-dim); transition: color 0.9s; }
+.on .rest { color: var(--tv-accent); }
 
-.tv-name { display: flex; align-items: center; font-size: 5.5vmin; font-weight: 700; white-space: nowrap; }
-.tv-avatar { width: 8vmin; height: 8vmin; margin-right: 2vmin; border-radius: 50%; background: var(--tv-light); color: var(--tv-card); display: flex; align-items: center; justify-content: center; }
-.tv-score { font-size: 15vw; line-height: 1; margin: 2.5vh 0; font-weight: 800; letter-spacing: -0.03em; }
-.tv-legs { font-size: 3.6vmin; font-weight: 600; margin-bottom: 3vh; }
-.tv-content dl { display: flex; width: 90%; margin: 0; text-align: center; }
-.tv-content dl div { flex: 1; margin: 0 0.3vw; padding-top: 1vh; border-top: 0.5vmin solid currentColor; }
-.tv-content dt { font-size: 2.6vmin; font-weight: 500; }
-.tv-content dd { font-size: 5vmin; font-weight: 700; margin: 0; }
+/* Statistiken schweben weich ein und aus */
+.wide, .narrow { position: absolute; opacity: 0; transform: translateY(46px); transition: opacity 0.45s, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.on .wide, .off .narrow { opacity: 1; transform: none; transition: opacity 0.9s 0.35s, transform 1.1s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.wide { top: 0; height: 720px; }
+.legs { position: absolute; right: 40px; top: 34px; display: grid; grid-template-columns: auto auto; grid-gap: 6px 14px; align-items: center; font-size: 24px; color: var(--tv-dim); }
+.dots { display: flex; }
+.dots i { width: 19px; height: 19px; margin-left: 8px; border-radius: 50%; border: 2px solid var(--tv-ink); }
+.dots i.full { background: var(--tv-ink); }
+.row { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; display: grid; grid-template-columns: 1.3fr 1fr 1fr; }
+.row div { padding: 12px 0 0 44px; }
+.row small { display: block; font-size: 24px; color: var(--tv-dim); line-height: 1.2; }
+.row b { font-size: 62px; font-weight: 600; line-height: 1.2; }
+.narrow { bottom: 16px; }
+.narrow > div { display: flex; justify-content: space-between; align-items: center; border-top: 2px solid var(--tv-line); height: 62px; font-size: 24px; color: var(--tv-dim); }
+.narrow b { font-size: 38px; font-weight: 600; color: var(--tv-ink); }
+.narrow .dots i { width: 16px; height: 16px; border-color: var(--tv-dim); }
+.narrow .dots i.full { background: var(--tv-dim); }
 
-/* 4:3: kleinere Statistik */
-@media (max-aspect-ratio: 3/2) {
-  .tv-content dl { width: 94%; }
-  .tv-content dt { font-size: 2vmin; }
-  .tv-content dd { font-size: 3.8vmin; }
-}
+/* Linie und Skala ziehen sich beim Wechsel von links auf */
+.stretch { position: absolute; transform-origin: 0 50%; animation: stretch 1.2s cubic-bezier(0.6, 0, 0.2, 1); }
+@keyframes stretch { from { transform: scaleX(0.04); } }
+.line { top: 588px; height: 2px; background: var(--tv-line); }
+.scale { top: 540px; width: 780px; height: 30px; background: repeating-linear-gradient(90deg, var(--tv-dim) 0, var(--tv-dim) 2px, transparent 2px, transparent 39px); }
+.needle { position: absolute; left: -3px; top: 530px; width: 6px; height: 50px; background: var(--tv-accent); transition: transform 0.3s; }
+
+/* Checkout und Meldungen an derselben Stelle */
+.checkout { position: absolute; top: 448px; height: 76px; display: flex; align-items: center; white-space: nowrap; }
+.checkout small { font-size: 26px; color: var(--tv-dim); margin-right: 22px; }
+.checkout b { font-size: 46px; font-weight: 600; line-height: 1; padding: 10px 20px 12px; margin-right: 14px; border: 2px solid var(--tv-accent); color: var(--tv-accent); min-width: 112px; text-align: center; }
+.checkout em { font-style: normal; font-size: 46px; font-weight: 600; line-height: 1; padding: 10px 26px 14px; background: var(--tv-accent); color: var(--tv-on-accent); }

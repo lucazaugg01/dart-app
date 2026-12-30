@@ -1,43 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../cast/protocol';
+import { checkout } from '../core/darts';
 
 type View = { board: Board; rest: number[]; active: number; notice: string | null };
 
-// Meldung in der Kopfzeile, nur bei besonderen Ereignissen.
+// Meldung an der Stelle des Checkouts, nur bei besonderen Ereignissen.
 function notice({ last, players }: Board): string | null {
   if (!last || last.result === 'score') return null;
   const name = players.find((p) => p.id === last.playerId)!.name;
   if (last.result === 'bust') return `Bust: ${name}`;
   if (last.result === 'leg') return `Leg für ${name}`;
   if (last.result === 'set') return `Set für ${name}`;
-  return `${name} gewinnt das Spiel!`;
+  return `${name} gewinnt`;
 }
 
+// Im Ruhezustand bleibt nur die Siegmeldung stehen.
 const settled = (board: Board): View => ({
-  board, rest: board.players.map((p) => p.score), active: board.activeIndex, notice: notice(board),
+  board, rest: board.players.map((p) => p.score), active: board.activeIndex,
+  notice: board.winnerId ? notice(board) : null,
 });
 
-const COUNT_MS = 1100;
-
-// Aufteilung in vw. Die aktive Karte ist 1,7-mal so breit wie die anderen.
-const EDGE = 2.1;
-const GAP = 1.8;
-const BIG = 1.7;
-const ZOOM = 1.35; // Inhalt der aktiven Karte
-
-// Bewegt wird nur mit "transform": Das berechnet der Chromecast flüssig,
-// weil dabei nichts neu angeordnet werden muss.
-function layout(index: number, active: number, count: number) {
-  const small = (100 - 2 * EDGE - GAP * (count - 1)) / (count - 1 + BIG);
-  const big = small * BIG;
-  const on = index === active;
-  const x = EDGE + index * (small + GAP) + (index > active ? big - small : 0);
-  return {
-    card: { width: `${big}vw`, transform: `translate3d(${x}vw, 0, 0)` },
-    back: { transform: `scaleX(${on ? 1 : 1 / BIG})` },
-    content: { width: `${small}vw`, transform: on ? `translate3d(${(big - small) / 2}vw, 0, 0) scale(${ZOOM})` : 'translate3d(0, 0, 0) scale(1)' },
-  };
+// Alter Stand, aber mit dem gerade gewonnenen Leg oder Set als Punkt.
+function withWin(board: Board, index: number, result: string): Board {
+  const players = board.players.map((p, i) =>
+    i !== index ? p : result === 'set' ? { ...p, sets: p.sets + 1, legs: board.legsPerSet } : { ...p, legs: p.legs + 1 });
+  return { ...board, players };
 }
+
+const COUNT_MS = 1100;
 
 // Nach einer neuen Aufnahme: herunterzählen, kurz stehen lassen, dann zum nächsten Spieler.
 function useAnimatedBoard(board: Board | null) {
@@ -76,13 +66,13 @@ function useAnimatedBoard(board: Board | null) {
       cancelAnimationFrame(frame);
       // Neue Statistik zeigen. Nach einem Leg bleibt die 0 stehen, bevor neu begonnen wird.
       setView({
-        board: legOver ? before : board,
+        board: legOver ? withWin(before, thrower, last.result) : board,
         rest: legOver ? withRest(0) : board.players.map((p) => p.score),
         active: thrower,
         notice: notice(board),
       });
-      timer = window.setTimeout(() => setView(settled(board)), legOver ? 2200 : 700);
-    }, to === from ? 900 : COUNT_MS + 100);
+      timer = window.setTimeout(() => setView(settled(board)), legOver || bust ? 2200 : 1100);
+    }, to === from ? 100 : COUNT_MS + 100);
 
     return () => {
       cancelAnimationFrame(frame);
@@ -93,47 +83,103 @@ function useAnimatedBoard(board: Board | null) {
   return view;
 }
 
+// Feste Fläche wie im Entwurf, auf den Bildschirm vergrössert. So bleibt auch auf 4:3 alles sichtbar.
+const WIDTH = 1280;
+const HEIGHT = 720;
+const BIG = 2.117; // die breite Seite im Verhältnis zu einer schmalen
+
+function useScale() {
+  const fit = () => Math.min(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
+  const [scale, setScale] = useState(fit);
+  useEffect(() => {
+    const resize = () => setScale(fit());
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+  return scale;
+}
+
+const move = (x: number) => ({ transform: `translate3d(${x}px, 0, 0)` });
+
+function Dots({ filled, total }: { filled: number; total: number }) {
+  return (
+    <span className="dots">
+      {Array.from({ length: total }, (_, i) => <i key={i} className={i < filled ? 'full' : ''} />)}
+    </span>
+  );
+}
+
 export function Scoreboard({ board }: { board: Board | null }) {
   const view = useAnimatedBoard(board);
+  const scale = useScale();
+  const stage = { transform: `translate(-50%, -50%) scale(${scale})` };
 
   if (!view) {
     return (
-      <div className="tv-wait">
+      <div className="tv-stage tv-wait" style={stage}>
         <h1>Dart-Scorer</h1>
         <p>Starte das Spiel auf dem Handy.</p>
       </div>
     );
   }
 
-  const { players, title } = view.board;
+  const { players, startScore, out, setsToWin, legsPerSet } = view.board;
+  const small = WIDTH / (players.length - 1 + BIG);
+  const big = WIDTH - small * (players.length - 1);
+  const left = (i: number) => i * small + (i > view.active ? big - small : 0);
+  const activeLeft = left(view.active);
+  const rest = view.rest[view.active];
+  const way = view.notice ? null : checkout(rest, out);
 
   return (
-    <div className="tv-board">
-      <header>{view.notice ?? title}</header>
-      <div className="tv-players">
-        {players.map((player, i) => {
-          const style = layout(i, view.active, players.length);
-          return (
-            <section key={player.id} className={`p${(i % 2) + 1} ${i === view.active ? 'on' : ''}`} style={style.card}>
-              <div className="tv-back" style={style.back} />
-              <div className="tv-content" style={style.content}>
-                <div className="tv-name">
-                  <span className="tv-avatar">{player.name.charAt(0).toUpperCase()}</span>
-                  {player.name}
-                </div>
-                <div className="tv-score">{view.rest[i]}</div>
-                <div className="tv-legs">Sets {player.sets} · Legs {player.legs}</div>
-                <dl>
-                  <div><dt>Average</dt><dd>{player.average.toFixed(1)}</dd></div>
-                  <div><dt>Letzte</dt><dd>{player.lastScore ?? '–'}</dd></div>
-                  <div><dt>Darts</dt><dd>{player.legDarts}</dd></div>
-                  <div><dt>Höchste</dt><dd>{player.highest}</dd></div>
-                </dl>
-              </div>
-            </section>
-          );
-        })}
+    <div className="tv-stage" style={stage}>
+      {players.slice(1).map((p, i) => <div key={p.id} className="split" style={move(left(i + 1))} />)}
+
+      {/* Neuer Schlüssel pro Werfer: Linie und Skala ziehen sich neu auf. */}
+      <div key={`line${view.active}`} className="stretch line" style={{ left: activeLeft, width: big }} />
+      <div key={`scale${view.active}`} className="stretch scale" style={{ left: activeLeft + 44 }} />
+      <div className="needle" style={move(activeLeft + 44 + (1 - rest / startScore) * 780)} />
+
+      <div className="checkout" style={{ left: activeLeft + 44 }}>
+        {view.notice && <em>{view.notice}</em>}
+        {way && (
+          <>
+            <small>Checkout</small>
+            {way.map((dart, i) => <b key={i}>{dart}</b>)}
+          </>
+        )}
       </div>
+
+      {players.map((player, i) => {
+        const on = i === view.active;
+        const stats: [string, string | number][] = [
+          ['Average', player.average.toFixed(1)],
+          ['Letzte', player.lastScore ?? '–'],
+          ['Darts', player.legDarts],
+        ];
+        return (
+          <div key={player.id} className={on ? 'on' : 'off'}>
+            <div className="head" style={{ transform: on ? `translate3d(${left(i)}px, 0, 0) scale(1)` : `translate3d(${left(i) + 20}px, 14px, 0) scale(0.6)` }}>
+              <div className="name">{player.name}</div>
+              <div className="rest">{view.rest[i]}</div>
+            </div>
+            <div className="wide" style={{ left: left(i), width: big }}>
+              <div className="legs">
+                Sets<Dots filled={player.sets} total={setsToWin} />
+                Legs<Dots filled={player.legs} total={legsPerSet} />
+              </div>
+              <div className="row">
+                {stats.map(([label, value]) => <div key={label}><small>{label}</small><b>{value}</b></div>)}
+              </div>
+            </div>
+            <div className="narrow" style={{ left: left(i) + 38, width: small - 78 }}>
+              <div>Sets<Dots filled={player.sets} total={setsToWin} /></div>
+              <div>Legs<Dots filled={player.legs} total={legsPerSet} /></div>
+              {stats.map(([label, value]) => <div key={label}>{label}<b>{value}</b></div>)}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isPossibleTurn, minFinishDarts } from '../src/core/darts.ts';
+import { checkout, isPossibleTurn, minFinishDarts } from '../src/core/darts.ts';
 import { createMatch, getState, isFinishAttempt, play, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
 import { defaultPlayers } from '../src/core/players.ts';
 
@@ -40,6 +40,17 @@ test('Finish-Möglichkeiten', () => {
   assert.equal(minFinishDarts(100, 'double'), 2);
   assert.equal(minFinishDarts(159, 'double'), null);
   assert.equal(minFinishDarts(180, 'single'), 3);
+});
+
+test('Checkout-Vorschlag', () => {
+  assert.deepEqual(checkout(170, 'double'), ['T20', 'T20', 'Bull']);
+  assert.deepEqual(checkout(40, 'double'), ['D20']);
+  assert.deepEqual(checkout(18, 'single'), ['18']);
+  assert.equal(checkout(159, 'double'), null);
+  // Für jeden beendbaren Rest gibt es einen Vorschlag mit der kleinsten Dartzahl.
+  for (const out of ['single', 'double'] as const) {
+    for (let rest = 1; rest <= 180; rest++) assert.equal(checkout(rest, out)?.length ?? null, minFinishDarts(rest, out), `${rest} ${out}`);
+  }
 });
 
 test('Bust: zu viel, Rest 1 oder kein Doppel setzt zurück', () => {
