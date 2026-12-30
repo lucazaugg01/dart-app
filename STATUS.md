@@ -71,6 +71,11 @@
 ## Später nochmals angehen
 - TV-Design: Nutzer ist noch nicht ganz überzeugt. Entwürfe in `entwurf/`; bei Unklarheiten vorher fragen.
 
+## Ansagen (Etappe 7)
+- `src/audio/announcer.ts`, Dateien in `public/sounds/george/` (Kokoro, Apache 2.0), Erzeugung: `tools/make-voices.mjs`.
+- Platzhalter: Nutzer will eine lebendigere Stimme im WM-Stil. MyDartTraining-Audio nur mit Erlaubnis
+  (Anfrage-Entwurf geliefert); sonst eigene Aufnahmen oder KI-Dienst. Keine echten Ansager nachahmen.
+- 13 Tests. Ton am Chromecast noch ungeprüft.
+
 ## Nächster Schritt
-- Etappe 7: Nutzer wählt eine Stimme aus `hoerproben/index.html` (Kokoro, Apache 2.0; nicht in Git).
-  Erzeugt mit `kokoro-js` in einem temporären Ordner. Danach alle Ansagen erzeugen und am TV abspielen.
+- `etappe-7-ansagen` nach `main`, «Push origin», Ton am Fernseher testen.

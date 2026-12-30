@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { announce, clipFor } from '../audio/announcer';
 import { CAST_NAMESPACE, type Board, type StateMessage } from '../cast/protocol';
 import '@fontsource/oswald/latin-400.css';
 import '@fontsource/oswald/latin-600.css';
@@ -9,7 +10,13 @@ import { Scoreboard } from './Scoreboard';
 declare const cast: any;
 
 const root = createRoot(document.getElementById('root')!);
-const show = (board: Board | null) => root.render(<Scoreboard board={board} />);
+let previous: Board | null = null;
+function show(board: Board | null) {
+  const clip = clipFor(previous, board);
+  previous = board;
+  if (clip) announce(clip);
+  root.render(<Scoreboard board={board} />);
+}
 show(null);
 
 // Zum Ausprobieren am Computer (ist in der veröffentlichten App nicht enthalten).
