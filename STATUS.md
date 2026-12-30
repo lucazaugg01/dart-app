@@ -72,4 +72,5 @@
 - TV-Design: Nutzer ist noch nicht ganz überzeugt. Entwürfe in `entwurf/`; bei Unklarheiten vorher fragen.
 
 ## Nächster Schritt
-- Etappe 7: Score-Ansagen über den TV. Freigabe offen.
+- Etappe 7: Nutzer wählt eine Stimme aus `hoerproben/index.html` (Kokoro, Apache 2.0; nicht in Git).
+  Erzeugt mit `kokoro-js` in einem temporären Ordner. Danach alle Ansagen erzeugen und am TV abspielen.
