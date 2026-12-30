@@ -44,5 +44,8 @@
 - Punkte-Einblendung entfernen; keine dunklen Kästen hinter den Ziffern; Design weniger schlicht; andere Animation.
 - Vorschau: `entwurf/tv-stile.html` (3 Stile: Formen, Comic, Arena; 3 Animationen: Rollen, Countdown, Aufprall).
 
+- Runde 2: Zahlen gerade, Animation = Countdown ohne Pulsieren. Neue Stile in derselben Datei:
+  Diagonal, Verlauf, Blöcke, Poster.
+
 ## Nächster Schritt
-- Nutzer wählt Stil und Animation, dann in `src/tv/` umsetzen. Danach Etappe 7 (Ansagen).
+- Nutzer wählt den Stil, dann in `src/tv/` umsetzen. Danach Etappe 7 (Ansagen).
