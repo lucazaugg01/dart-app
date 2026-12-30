@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { announce, clipFor } from '../audio/announcer';
+import { announce, clipFor, preload } from '../audio/announcer';
 import { CAST_NAMESPACE, type Board, type StateMessage } from '../cast/protocol';
 import '@fontsource/oswald/latin-400.css';
 import '@fontsource/oswald/latin-600.css';
@@ -18,6 +18,7 @@ function show(board: Board | null) {
   root.render(<Scoreboard board={board} />);
 }
 show(null);
+void preload();
 
 // Zum Ausprobieren am Computer (ist in der veröffentlichten App nicht enthalten).
 if (import.meta.env.DEV) (window as any).showBoard = show;

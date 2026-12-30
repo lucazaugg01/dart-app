@@ -75,7 +75,9 @@
 - `src/audio/announcer.ts`, Dateien in `public/sounds/george/` (Kokoro, Apache 2.0), Erzeugung: `tools/make-voices.mjs`.
 - Platzhalter: Nutzer will eine lebendigere Stimme im WM-Stil. MyDartTraining-Audio nur mit Erlaubnis
   (Anfrage-Entwurf geliefert); sonst eigene Aufnahmen oder KI-Dienst. Keine echten Ansager nachahmen.
-- 13 Tests. Ton am Chromecast noch ungeprüft.
+- 13 Tests. Chromecast-Test: nur erste Ansage, spät, Anzeige ruckelig.
+
+- Fix (Branch `ton-fix`): ein Web-Audio-Kanal statt neuer Audio-Player, Dateien vorab geladen. Am TV ungeprüft.
 
 ## Nächster Schritt
-- `etappe-7-ansagen` nach `main`, «Push origin», Ton am Fernseher testen.
+- `ton-fix` nach `main`, «Push origin», am Fernseher testen.
