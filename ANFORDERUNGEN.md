@@ -18,6 +18,13 @@
 - Alle Spieler gleichzeitig: Avatar, Name, Rest, Average, höchste Aufnahme; aktiver Spieler deutlich.
 - 16:9 und 4:3, aus Distanz lesbar, nichts abgeschnitten.
 
+### TV-Designwünsche (30.12.2026, weitere Beispiele folgen)
+- Vorbild: zwei farbige Spielerflächen nebeneinander, zwei zueinander passende Farben (Bild einer Match-Ansicht).
+- Kopfzeile mit Spielart (z. B. 501, 3 Sets).
+- Grosser Restscore, darunter klein: Average, letzte Aufnahme, geworfene Darts.
+- Aktiver Spieler deutlich, aber ohne Rahmen oder Zusatzzeichen.
+- Nach der Eingabe erscheint der Score, der Rest zählt wie bei einer Klappzahlenuhr herunter.
+
 ## Chromecast
 - Cast Sender und eigener Web Receiver. Nach Unterbruch wird der Stand wiederhergestellt.
 
