@@ -66,7 +66,10 @@
   Checkout-Stelle, Spielart nur auf dem Handy. Design unverändert, in `entwurf/tv-geraet.html`.
 
 - Freigegebener Geräte-Entwurf in `src/tv/` umgesetzt (Branch `tv-geraet`), Checkout in `src/core/darts.ts`.
-  11 Tests. Am Chromecast noch ungeprüft.
+  11 Tests. Am Chromecast getestet: sieht richtig aus.
+
+## Später nochmals angehen
+- TV-Design: Nutzer ist noch nicht ganz überzeugt. Entwürfe in `entwurf/`; bei Unklarheiten vorher fragen.
 
 ## Nächster Schritt
-- `tv-geraet` nach `main`, «Push origin», am Fernseher testen. Danach Etappe 7 (Score-Ansagen).
+- Etappe 7: Score-Ansagen über den TV. Freigabe offen.
