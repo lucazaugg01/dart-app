@@ -62,5 +62,8 @@
 - Runde 7 (Wunsch: bei Unklarheiten vor einem neuen Entwurf zuerst fragen): Oswald, keine obere Leiste,
   Rest des Werfers orange, gleitender Seitentausch, sich dehnende Skala, Checkout. In `entwurf/tv-geraet.html`.
 
+- Runde 8: Bühnen-Animation (Seiten bleiben, Werfer breit), 3 Statistiken ohne «Höchste», Bust/Leg/Sieg an der
+  Checkout-Stelle, Spielart nur auf dem Handy. Design unverändert, in `entwurf/tv-geraet.html`.
+
 ## Nächster Schritt
-- Nutzer gibt Entwurf frei, dann in `src/tv/` umsetzen. `tv-fluessig` ist noch nicht in `main`.
+- Nutzer gibt Entwurf frei, dann in `src/tv/` umsetzen (Oswald als @fontsource-Paket). `tv-fluessig` nicht in `main`.
