@@ -59,5 +59,8 @@
   schmale hohe Zahlen, Hauptanzeige links/Gegner rechts, Anthrazit + Orange. Entwurf: `entwurf/tv-geraet.html`
   (Barlow Condensed, Bebas Neue, Oswald; Lampe, Signal, Skala).
 
+- Runde 7 (Wunsch: bei Unklarheiten vor einem neuen Entwurf zuerst fragen): Oswald, keine obere Leiste,
+  Rest des Werfers orange, gleitender Seitentausch, sich dehnende Skala, Checkout. In `entwurf/tv-geraet.html`.
+
 ## Nächster Schritt
-- Nutzer wählt Schrift und Variante, dann in `src/tv/` umsetzen. `tv-fluessig` ist noch nicht in `main`.
+- Nutzer gibt Entwurf frei, dann in `src/tv/` umsetzen. `tv-fluessig` ist noch nicht in `main`.
