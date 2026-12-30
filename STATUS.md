@@ -36,7 +36,7 @@
 - Offen: Checkout-Vorschlag, Statistik über mehrere Spiele, Hell/Dunkel-Schalter (folgt jetzt dem System).
 
 ## TV (Etappe 5)
-- `src/tv/`: Scoreboard (Stil «Poster/Bühne», Countdown); Handy sendet den ganzen Stand (`src/cast/protocol.ts`). Blau/Orange, Farben in `theme.css`.
+- `src/tv/`: Scoreboard (Stil «Poster Nacht/Bühne», Countdown); Handy sendet den ganzen Stand (`src/cast/protocol.ts`). Blau/Orange, Farben in `theme.css`.
 - Am Computer in 16:9 und 4:3 geprüft (`window.showBoard` im Entwicklungsmodus). Ungeprüft: echter Chromecast,
   Flüssigkeit der Animation dort.
 
@@ -52,5 +52,8 @@
 
 - Runde 4: «2 Bühne, Blau/Orange» umgesetzt (Branch `tv-buehne`); Punkte-Einblendung und Klappzahlen entfernt.
 
+- Runde 5: Creme war zu hell → dunkler Grund. Gleiten nur noch mit `transform`/`opacity` (flüssiger).
+  Am Chromecast noch ungeprüft (Branch `tv-fluessig`).
+
 ## Nächster Schritt
-- `tv-buehne` nach `main`, «Push origin», am Fernseher testen. Danach Etappe 7 (Score-Ansagen).
+- `tv-fluessig` nach `main`, «Push origin», am Fernseher testen. Danach Etappe 7 (Score-Ansagen).

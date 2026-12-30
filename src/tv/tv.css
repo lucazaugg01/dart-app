@@ -1,41 +1,42 @@
 /* Stil "Poster / Bühne". Masse in vw/vh, damit 16:9 und 4:3 passen.
    Keine neueren CSS-Funktionen (älterer Chromecast). */
 html, body, #root { margin: 0; height: 100%; overflow: hidden; }
-body { background: var(--tv-paper); color: var(--tv-ink); font-family: Roboto, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+body { background: var(--tv-bg); color: var(--tv-ink); font-family: Roboto, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 
 .tv-wait { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.tv-wait h1 { font-size: 10vmin; margin: 0; color: var(--tv-p1); }
+.tv-wait h1 { font-size: 10vmin; margin: 0; color: var(--tv-p1-text); }
 .tv-wait p { font-size: 5vmin; }
 
 .tv-board { height: 100%; display: flex; flex-direction: column; }
 .tv-board header { height: 11vh; line-height: 11vh; text-align: center; font-size: 3.8vmin; font-weight: 700; white-space: nowrap; }
-.tv-players { flex: 1; min-height: 0; display: flex; padding: 0 1.2vw 2.8vh; }
+.tv-players { flex: 1; min-height: 0; position: relative; margin-bottom: 2.8vh; }
 
 /* Wer dran ist, bekommt die breitere und farbige Karte. */
-.tv-players section {
-  flex: 1 1 0; min-width: 0; margin: 0 0.9vw; border-radius: 5.5vmin; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
-  background: var(--tv-card); transition: flex-grow 0.6s, background-color 0.6s, color 0.6s;
-}
-.tv-players section.p1 { color: var(--tv-p1); }
-.tv-players section.p2 { color: var(--tv-p2); }
-.tv-players section.on { flex-grow: 1.7; color: var(--tv-light); }
-.tv-players section.p1.on { background: var(--tv-p1); }
-.tv-players section.p2.on { background: var(--tv-p2); }
+.tv-players section { position: absolute; top: 0; bottom: 0; left: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1), color 0s linear 0.3s; }
+.tv-players section.p1 { color: var(--tv-p1-text); }
+.tv-players section.p2 { color: var(--tv-p2-text); }
+.tv-players section.on { color: var(--tv-light); }
+.tv-back, .tv-content { position: absolute; top: 0; bottom: 0; left: 0; transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1); }
+.tv-back { width: 100%; border-radius: 5.5vmin; overflow: hidden; background: var(--tv-card); transform-origin: left center; }
+/* Die Farbe wird nur ein- und ausgeblendet. */
+.tv-back::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity 0.7s; }
+.p1 .tv-back::after { background: var(--tv-p1); }
+.p2 .tv-back::after { background: var(--tv-p2); }
+.on .tv-back::after { opacity: 1; }
+.tv-content { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
-.tv-name { display: flex; align-items: center; font-size: 6vmin; font-weight: 700; white-space: nowrap; }
-.tv-avatar { width: 9vmin; height: 9vmin; margin-right: 2vmin; border-radius: 50%; background: var(--tv-paper); color: var(--tv-ink); display: flex; align-items: center; justify-content: center; }
-.tv-score { font-size: 16vw; line-height: 1; font-weight: 800; letter-spacing: -0.03em; transition: font-size 0.6s; }
-.on .tv-score { font-size: 22vw; }
-.tv-legs { font-size: 4vmin; font-weight: 600; }
-.tv-players dl { display: flex; width: 90%; margin: 0; text-align: center; }
-.tv-players dl div { flex: 1; margin: 0 0.5vw; padding-top: 1.2vh; border-top: 0.6vmin solid currentColor; }
-.tv-players dt { font-size: 2.8vmin; font-weight: 500; }
-.tv-players dd { font-size: 5.5vmin; font-weight: 700; margin: 0; }
+.tv-name { display: flex; align-items: center; font-size: 5.5vmin; font-weight: 700; white-space: nowrap; }
+.tv-avatar { width: 8vmin; height: 8vmin; margin-right: 2vmin; border-radius: 50%; background: var(--tv-light); color: var(--tv-card); display: flex; align-items: center; justify-content: center; }
+.tv-score { font-size: 15vw; line-height: 1; margin: 2.5vh 0; font-weight: 800; letter-spacing: -0.03em; }
+.tv-legs { font-size: 3.6vmin; font-weight: 600; margin-bottom: 3vh; }
+.tv-content dl { display: flex; width: 90%; margin: 0; text-align: center; }
+.tv-content dl div { flex: 1; margin: 0 0.3vw; padding-top: 1vh; border-top: 0.5vmin solid currentColor; }
+.tv-content dt { font-size: 2.6vmin; font-weight: 500; }
+.tv-content dd { font-size: 5vmin; font-weight: 700; margin: 0; }
 
-/* 4:3: kleinere Statistik, damit sie auch in die schmale Karte passt */
+/* 4:3: kleinere Statistik */
 @media (max-aspect-ratio: 3/2) {
-  .tv-players dl { width: 94%; }
-  .tv-players dt { font-size: 2vmin; }
-  .tv-players dd { font-size: 3.8vmin; }
+  .tv-content dl { width: 94%; }
+  .tv-content dt { font-size: 2vmin; }
+  .tv-content dd { font-size: 3.8vmin; }
 }

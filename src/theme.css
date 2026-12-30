@@ -21,12 +21,14 @@
 }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto, system-ui, sans-serif; }
 
-/* Farben für den Fernseher (Stil "Poster", Blau/Orange) */
+/* Farben für den Fernseher (Stil "Poster Nacht", Blau/Orange) */
 :root {
-  --tv-paper: #f4eee2;
-  --tv-card: #e7dfcf;
-  --tv-ink: #1d1d1f;
+  --tv-bg: #131418;
+  --tv-card: #212228;
+  --tv-ink: #f4eee2;
   --tv-light: #fff8ea;
   --tv-p1: #2a5bc4;
   --tv-p2: #d95032;
+  --tv-p1-text: #7ea6ff; /* hellere Fassung für die dunkle Karte */
+  --tv-p2-text: #ff8a6b;
 }
