@@ -25,6 +25,10 @@
 - Aktiver Spieler deutlich, aber ohne Rahmen oder Zusatzzeichen.
 - Nach der Eingabe erscheint der Score, der Rest zählt wie bei einer Klappzahlenuhr herunter.
 
+### Stilrichtung aus der Pinnwand des Nutzers (de.pinterest.com/lucazaugg/darts/, 12 Pins)
+- Oberfläche: flache, kräftige Farbflächen, grosse Zahlen, einfache geometrische Formen, viel Ruhe, keine Rahmen.
+- Avatare (Etappe 8): lustige Comic-Köpfe mit dicken Konturen, auch Monster/Tiere. Eigene Zeichnungen, nichts kopieren.
+
 ## Chromecast
 - Cast Sender und eigener Web Receiver. Nach Unterbruch wird der Stand wiederhergestellt.
 
