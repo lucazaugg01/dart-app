@@ -1,17 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../cast/protocol';
-import { FlipNumber } from './FlipNumber';
 
-type View = { board: Board; rest: number[]; active: number; flash: string | null };
+type View = { board: Board; rest: number[]; active: number; notice: string | null };
+
+// Meldung in der Kopfzeile, nur bei besonderen Ereignissen.
+function notice({ last, players }: Board): string | null {
+  if (!last || last.result === 'score') return null;
+  const name = players.find((p) => p.id === last.playerId)!.name;
+  if (last.result === 'bust') return `Bust: ${name}`;
+  if (last.result === 'leg') return `Leg für ${name}`;
+  if (last.result === 'set') return `Set für ${name}`;
+  return `${name} gewinnt das Spiel!`;
+}
 
 const settled = (board: Board): View => ({
-  board, rest: board.players.map((p) => p.score), active: board.activeIndex, flash: null,
+  board, rest: board.players.map((p) => p.score), active: board.activeIndex, notice: notice(board),
 });
 
-const STEPS = 8;
-const STEP_MS = 140;
+const COUNT_MS = 1100;
 
-// Zeigt nach einer neuen Aufnahme nacheinander: Punkte, Herunterzählen, neuer Stand.
+// Nach einer neuen Aufnahme: herunterzählen, kurz stehen lassen, dann zum nächsten Spieler.
 function useAnimatedBoard(board: Board | null) {
   const [view, setView] = useState<View | null>(null);
   const previous = useRef<Board | null>(null);
@@ -27,37 +35,42 @@ function useAnimatedBoard(board: Board | null) {
 
     const thrower = before.activeIndex;
     const bust = last.result === 'bust';
+    const legOver = last.result === 'leg' || last.result === 'set';
     const from = before.players[thrower].score;
     const to = bust ? from : from - last.points;
-    const start = { ...settled(before), active: thrower };
-    const timers: number[] = [];
-    const at = (ms: number, next: View) => timers.push(window.setTimeout(() => setView(next), ms));
+    const start: View = { ...settled(before), active: thrower, notice: bust ? notice(board) : null };
+    const withRest = (value: number) => start.rest.map((r, i) => (i === thrower ? value : r));
+    setView(start);
 
-    setView({ ...start, flash: bust ? 'Bust' : String(last.points) });
-    let time = 1500;
-    at(time, start);
-    if (to !== from) {
-      for (let step = 1; step <= STEPS; step++) {
-        const value = Math.round(from - ((from - to) * step) / STEPS);
-        at((time += STEP_MS), { ...start, rest: start.rest.map((r, i) => (i === thrower ? value : r)) });
-      }
-    }
-    // Nach einem Leg bleibt die 0 kurz stehen, bevor neu begonnen wird.
-    at(time + (last.result === 'leg' || last.result === 'set' ? 2000 : 600), settled(board));
-    return () => timers.forEach(clearTimeout);
+    let frame = 0;
+    let timer = 0;
+    const begin = performance.now();
+    const count = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - begin) / COUNT_MS));
+      setView({ ...start, rest: withRest(Math.round(from - (from - to) * (1 - (1 - t) ** 3))) });
+      if (t < 1) frame = requestAnimationFrame(count);
+    };
+    if (to !== from) frame = requestAnimationFrame(count);
+
+    timer = window.setTimeout(() => {
+      cancelAnimationFrame(frame);
+      // Neue Statistik zeigen. Nach einem Leg bleibt die 0 stehen, bevor neu begonnen wird.
+      setView({
+        board: legOver ? before : board,
+        rest: legOver ? withRest(0) : board.players.map((p) => p.score),
+        active: thrower,
+        notice: notice(board),
+      });
+      timer = window.setTimeout(() => setView(settled(board)), legOver ? 2200 : 700);
+    }, to === from ? 900 : COUNT_MS + 100);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [board]);
 
   return view;
-}
-
-function message(board: Board) {
-  const { last, players } = board;
-  if (!last) return 'Game on!';
-  const name = players.find((p) => p.id === last.playerId)!.name;
-  if (last.result === 'bust') return `Bust: ${name}`;
-  if (last.result === 'leg') return `Leg für ${name}`;
-  if (last.result === 'set') return `Set für ${name}`;
-  return `${players[board.activeIndex].name} ist dran`;
 }
 
 export function Scoreboard({ board }: { board: Board | null }) {
@@ -72,13 +85,11 @@ export function Scoreboard({ board }: { board: Board | null }) {
     );
   }
 
-  const { players, title, winnerId } = view.board;
-  const winner = players.find((p) => p.id === winnerId);
-  const done = !view.flash && view.rest.every((r, i) => r === players[i].score);
+  const { players, title } = view.board;
 
   return (
     <div className="tv-board">
-      <header>{title}</header>
+      <header>{view.notice ?? title}</header>
       <div className="tv-players">
         {players.map((player, i) => (
           <section key={player.id} className={`p${(i % 2) + 1} ${i === view.active ? 'on' : ''}`}>
@@ -86,7 +97,7 @@ export function Scoreboard({ board }: { board: Board | null }) {
               <span className="tv-avatar">{player.name.charAt(0).toUpperCase()}</span>
               {player.name}
             </div>
-            <FlipNumber value={view.rest[i]} />
+            <div className="tv-score">{view.rest[i]}</div>
             <div className="tv-legs">Sets {player.sets} · Legs {player.legs}</div>
             <dl>
               <div><dt>Average</dt><dd>{player.average.toFixed(1)}</dd></div>
@@ -94,11 +105,9 @@ export function Scoreboard({ board }: { board: Board | null }) {
               <div><dt>Darts</dt><dd>{player.legDarts}</dd></div>
               <div><dt>Höchste</dt><dd>{player.highest}</dd></div>
             </dl>
-            {view.flash && i === view.active && <div className="tv-flash">{view.flash}</div>}
           </section>
         ))}
       </div>
-      <footer>{winner && done ? `${winner.name} gewinnt das Spiel!` : done ? message(view.board) : ' '}</footer>
     </div>
   );
 }

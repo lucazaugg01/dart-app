@@ -20,3 +20,13 @@
   }
 }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto, system-ui, sans-serif; }
+
+/* Farben für den Fernseher (Stil "Poster", Blau/Orange) */
+:root {
+  --tv-paper: #f4eee2;
+  --tv-card: #e7dfcf;
+  --tv-ink: #1d1d1f;
+  --tv-light: #fff8ea;
+  --tv-p1: #2a5bc4;
+  --tv-p2: #d95032;
+}

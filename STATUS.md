@@ -36,7 +36,7 @@
 - Offen: Checkout-Vorschlag, Statistik über mehrere Spiele, Hell/Dunkel-Schalter (folgt jetzt dem System).
 
 ## TV (Etappe 5)
-- `src/tv/`: Scoreboard, Klappzahlen; Handy sendet den ganzen Stand (`src/cast/protocol.ts`). Blau/Orangerot.
+- `src/tv/`: Scoreboard (Stil «Poster/Bühne», Countdown); Handy sendet den ganzen Stand (`src/cast/protocol.ts`). Blau/Orange, Farben in `theme.css`.
 - Am Computer in 16:9 und 4:3 geprüft (`window.showBoard` im Entwicklungsmodus). Ungeprüft: echter Chromecast,
   Flüssigkeit der Animation dort.
 
@@ -50,5 +50,7 @@
 - Runde 3: Nutzer gefällt «Poster» sehr. Vorschau zeigt nun 4 Aufbauten (Klassik, Bühne, Formen, Nacht)
   und 3 Farbpaare (Blau/Orange, Grün/Senf, Violett/Beere).
 
+- Runde 4: «2 Bühne, Blau/Orange» umgesetzt (Branch `tv-buehne`); Punkte-Einblendung und Klappzahlen entfernt.
+
 ## Nächster Schritt
-- Nutzer wählt Aufbau + Farbpaar, dann in `src/tv/` umsetzen. Danach Etappe 7 (Ansagen).
+- `tv-buehne` nach `main`, «Push origin», am Fernseher testen. Danach Etappe 7 (Score-Ansagen).
