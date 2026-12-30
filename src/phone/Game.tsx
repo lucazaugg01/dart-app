@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { isPossibleTurn, minFinishDarts } from '../core/darts';
 import { createMatch, getState, isFinishAttempt, play, undo, type Match, type Turn } from '../core/game';
 
-type Props = { match: Match; onChange: (match: Match) => void; onScore: (points: number) => void; onQuit: () => void };
+type Props = { match: Match; onChange: (match: Match) => void; onQuit: () => void };
 
-export function Game({ match, onChange, onScore, onQuit }: Props) {
+export function Game({ match, onChange, onQuit }: Props) {
   const [input, setInput] = useState('');
   // Nach "Rückgängig" steht die alte Zahl da; die nächste Ziffer ersetzt sie.
   const [restored, setRestored] = useState(false);
@@ -27,7 +27,6 @@ export function Game({ match, onChange, onScore, onQuit }: Props) {
   function enter(turn: Turn) {
     try {
       onChange(play(match, turn));
-      onScore(turn.points);
       reset();
     } catch (e) {
       setAsking(false);

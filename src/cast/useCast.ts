@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CAST_APP_ID, CAST_NAMESPACE, type NumberMessage } from './protocol';
+import { CAST_APP_ID, CAST_NAMESPACE, type Board, type StateMessage } from './protocol';
 
 // Die Cast-Bibliothek von Google bringt keine Typen mit.
 declare global {
@@ -13,22 +13,17 @@ declare global {
 export type CastStatus = 'loading' | 'unavailable' | 'disconnected' | 'connected';
 
 const SDK_URL = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
-const STORAGE_KEY = 'dart.castTest';
 
 export function useCast() {
   const [status, setStatus] = useState<CastStatus>('loading');
   const [error, setError] = useState('');
-  // Das Handy hält den Stand, damit er nach einem Unterbruch erneut gesendet werden kann.
-  const [value, setValue] = useState<number | null>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved === null ? null : Number(saved);
-  });
-  const latest = useRef(value);
+  // Der letzte Stand, damit er nach einem Unterbruch erneut gesendet werden kann.
+  const latest = useRef<Board | null>(null);
 
   function push() {
     const session = window.cast?.framework.CastContext.getInstance().getCurrentSession();
-    if (!session || latest.current === null) return;
-    const message: NumberMessage = { type: 'number', value: latest.current };
+    if (!session) return;
+    const message: StateMessage = { type: 'state', board: latest.current };
     session.sendMessage(CAST_NAMESPACE, message).then(
       () => setError(''),
       () => setError('Senden hat nicht geklappt.'),
@@ -70,12 +65,10 @@ export function useCast() {
     window.cast.framework.CastContext.getInstance().requestSession().catch(() => {});
   }
 
-  function send(next: number) {
-    latest.current = next;
-    setValue(next);
-    localStorage.setItem(STORAGE_KEY, String(next));
+  function send(board: Board | null) {
+    latest.current = board;
     push();
   }
 
-  return { status, error, value, connect, send };
+  return { status, error, connect, send };
 }

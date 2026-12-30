@@ -24,6 +24,8 @@ export type PlayerState = Player & {
   sets: number;
   highest: number;
   average: number;
+  legDarts: number; // geworfene Darts im laufenden Leg
+  lastScore: number | null; // letzte Aufnahme im laufenden Leg, Bust zählt 0
 };
 
 export type MatchState = {
@@ -67,7 +69,7 @@ export function undo(match: Match): Match {
 
 export function getState({ config, turns }: Match): MatchState {
   const players = config.players.map((p) => ({
-    ...p, score: config.startScore as number, legs: 0, sets: 0, highest: 0, average: 0, points: 0, darts: 0,
+    ...p, score: config.startScore as number, legs: 0, sets: 0, highest: 0, average: 0, points: 0, darts: 0, legDarts: 0, lastScore: null as number | null,
   }));
   let activeIndex = 0;
   let legsPlayed = 0;
@@ -81,7 +83,10 @@ export function getState({ config, turns }: Match): MatchState {
       && (config.out === 'single' || turn.doubleHit === true);
     const bust = rest < 0 || (rest === 0 && !finished) || (config.out === 'double' && rest === 1);
 
-    player.darts += finished ? turn.darts! : 3;
+    const thrown = finished ? turn.darts! : 3;
+    player.darts += thrown;
+    player.legDarts += thrown;
+    player.lastScore = bust ? 0 : turn.points;
     if (!bust) {
       player.points += turn.points;
       player.highest = Math.max(player.highest, turn.points);
@@ -108,6 +113,8 @@ export function getState({ config, turns }: Match): MatchState {
       legsPlayed += 1;
       for (const p of players) {
         p.score = config.startScore;
+        p.legDarts = 0;
+        p.lastScore = null;
         if (result === 'set') p.legs = 0;
       }
       activeIndex = legsPlayed % players.length;

@@ -3,7 +3,7 @@
 ## App
 - Android zuerst. Orientierung an DartCounter (Aufbau, Bedienung, Zahlendarstellung), farbiger und eigener.
 - Handy = Eingabe, Chromecast (klassischer Dongle) = eigenes TV-Scoreboard. Keine Bildschirmspiegelung.
-- Dark und Light Mode. Dark: Hintergrund #101318, Karten #1C222B, Spieler 1 #39A9FF, Spieler 2 #FF9B54.
+- Dark und Light Mode. Dark: Hintergrund #101318, Karten #1C222B, Farbpaar (30.12.2026): Spieler 1 Blau #2F7DF6, Spieler 2 Orangerot #F0542D.
   Light: Hintergrund #F4F6F8, Karten #FFFFFF.
 
 ## Spiel

@@ -1,0 +1,50 @@
+/* Masse in vw/vh, damit 16:9 und 4:3 passen. Keine neueren CSS-Funktionen (älterer Chromecast). */
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+body { background: var(--bg); color: #fff; font-family: Roboto, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+.tv-wait { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tv-wait h1 { font-size: 10vmin; margin: 0; }
+.tv-wait p { font-size: 5vmin; }
+
+.tv-board { height: 100%; display: flex; flex-direction: column; }
+.tv-board header, .tv-board footer { text-align: center; font-weight: 700; white-space: pre; }
+.tv-board header { font-size: 3.4vmin; line-height: 9vh; height: 9vh; }
+.tv-board footer { font-size: 5vmin; line-height: 11vh; height: 11vh; }
+.tv-players { flex: 1; min-height: 0; display: flex; }
+
+.tv-players section {
+  --panel-color: var(--player-1-dim); --ink: rgba(255, 255, 255, 0.55);
+  flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+  background: var(--panel-color); color: var(--ink); transition: background-color 0.4s, color 0.4s;
+}
+.tv-players section.p2 { --panel-color: var(--player-2-dim); }
+.tv-players section.p1.on { --panel-color: var(--player-1); --ink: #fff; }
+.tv-players section.p2.on { --panel-color: var(--player-2); --ink: #fff; }
+
+.tv-name { display: flex; align-items: center; font-size: 6vmin; font-weight: 700; white-space: nowrap; }
+.tv-avatar { width: 9vmin; height: 9vmin; margin-right: 2vmin; border-radius: 50%; background: #fff; color: #101318; display: flex; align-items: center; justify-content: center; }
+.tv-legs { font-size: 4vmin; font-weight: 700; }
+.tv-players dl { display: flex; width: 90%; margin: 0; text-align: center; }
+.tv-players dl div { flex: 1; }
+.tv-players dt { font-size: 2.8vmin; }
+.tv-players dd { font-size: 5.5vmin; font-weight: 700; margin: 0; }
+
+.tv-flash {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--panel-color); color: #fff; font-size: 20vmin; font-weight: 900; z-index: 2; animation: pop 0.25s ease-out;
+}
+@keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+
+/* Klappzahlen */
+.flip { display: flex; justify-content: center; font-weight: 900; line-height: 1; font-size: 22vw; }
+@media (min-aspect-ratio: 1579/1000) { .flip { font-size: 38vh; } }
+.digit { position: relative; width: 0.66em; height: 1em; perspective: 3em; }
+.half { position: absolute; left: 0; width: 100%; height: 50%; overflow: hidden; background: var(--panel-color); text-align: center; }
+.half i { display: block; height: 1em; font-style: normal; }
+.half.top { top: 0; transform-origin: bottom; }
+.half.bottom { bottom: 0; transform-origin: top; }
+.half.bottom i { margin-top: -0.5em; }
+.fold-away { animation: fold-away 0.065s ease-in forwards; backface-visibility: hidden; }
+.fold-in { transform: rotateX(90deg); animation: fold-in 0.065s 0.065s ease-out forwards; }
+@keyframes fold-away { to { transform: rotateX(-90deg); } }
+@keyframes fold-in { to { transform: rotateX(0); } }

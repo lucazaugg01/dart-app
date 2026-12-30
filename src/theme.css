@@ -4,8 +4,10 @@
   --panel: #1c222b;
   --line: #323a47;
   --text: #f4f6f8;
-  --player-1: #39a9ff;
-  --player-2: #ff9b54;
+  --player-1: #2f7df6;
+  --player-1-dim: #152c52;
+  --player-2: #f0542d;
+  --player-2-dim: #4f2318;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -18,8 +20,3 @@
   }
 }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto, system-ui, sans-serif; }
-/* TV: in vmin, damit es auf 16:9 und 4:3 passt */
-body.tv { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-body.tv h1 { font-size: 7vmin; margin: 0; }
-body.tv output { font-size: 45vmin; font-weight: 700; line-height: 1.1; color: var(--player-1); }
-body.tv p { font-size: 5vmin; margin: 0; }

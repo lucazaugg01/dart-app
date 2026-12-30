@@ -6,5 +6,5 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   // zwei Seiten: Handy (index.html) und Fernseher (receiver.html)
-  build: { rolldownOptions: { input: ['index.html', 'receiver.html'] } },
+  build: { target: 'chrome87', rolldownOptions: { input: ['index.html', 'receiver.html'] } },
 });

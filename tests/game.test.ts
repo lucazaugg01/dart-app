@@ -20,6 +20,13 @@ test('Rest, Spielerwechsel, Average und höchste Aufnahme', () => {
   assert.equal(s.players[1].highest, 45);
 });
 
+test('geworfene Darts und letzte Aufnahme pro Leg', () => {
+  const s = getState(run(start(), 180, 45));
+  assert.deepEqual(s.players.map((p) => [p.legDarts, p.lastScore]), [[3, 180], [3, 45]]);
+  const next = getState(legForStarter(start()));
+  assert.deepEqual(next.players.map((p) => [p.legDarts, p.lastScore]), [[0, null], [0, null]]);
+});
+
 test('unmögliche Summen werden abgelehnt', () => {
   for (const points of [179, 178, 176, 175, 173, 172, 169, 166, 163, 181, -1, 1.5]) {
     assert.throws(() => run(start(), points), /nicht möglich/);

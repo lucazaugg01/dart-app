@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { toBoard } from '../cast/protocol';
 import { useCast } from '../cast/useCast';
 import { createMatch, type Config, type Match } from '../core/game';
 import { defaultPlayers } from '../core/players';
@@ -13,7 +14,10 @@ export function App() {
   const [config, setConfig] = useState<Config>(() => match?.config ?? defaultConfig);
   const cast = useCast();
 
-  useEffect(() => saveMatch(match), [match]);
+  useEffect(() => {
+    saveMatch(match);
+    cast.send(toBoard(match)); // der Fernseher bekommt immer den ganzen Stand
+  }, [match]);
 
   return (
     <main>
@@ -29,8 +33,7 @@ export function App() {
         {cast.error && <span role="alert">{cast.error}</span>}
       </div>
       {match ? (
-        // Bis zum TV-Scoreboard (Etappe 5) zeigt der Fernseher die zuletzt eingetragenen Punkte.
-        <Game match={match} onChange={setMatch} onScore={cast.send} onQuit={() => setMatch(null)} />
+        <Game match={match} onChange={setMatch} onQuit={() => setMatch(null)} />
       ) : (
         <Setup
           config={config}

@@ -33,8 +33,12 @@
 
 ## Handy (Etappe 4)
 - `src/phone/`: Spielstart, Eingabe, Finish-Frage, Rückgängig/Korrigieren, Sieger, Speichern.
-- TV zeigt bis Etappe 5 nur die zuletzt eingetragenen Punkte.
 - Offen: Checkout-Vorschlag, Statistik über mehrere Spiele, Hell/Dunkel-Schalter (folgt jetzt dem System).
 
+## TV (Etappe 5)
+- `src/tv/`: Scoreboard, Klappzahlen; Handy sendet den ganzen Stand (`src/cast/protocol.ts`). Blau/Orangerot.
+- Am Computer in 16:9 und 4:3 geprüft (`window.showBoard` im Entwicklungsmodus). Ungeprüft: echter Chromecast,
+  Flüssigkeit der Animation dort.
+
 ## Nächster Schritt
-- `etappe-4-handy` nach `main`, «Push origin», am Handy testen. Danach Etappe 5 (TV-Scoreboard).
+- `etappe-5-tv` nach `main`, «Push origin», am Fernseher testen.
