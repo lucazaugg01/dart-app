@@ -4,6 +4,9 @@ import { isPossibleTurn } from '../core/darts.ts';
 // Sprachpaket austauschen: neuen Ordner unter public/sounds/ anlegen und hier eintragen.
 const VOICE = 'george';
 
+// Vorerst abgeschaltet: Auf dem alten Chromecast ruckelte die Anzeige. Zum Einschalten auf true setzen.
+const SOUND_ON: boolean = false;
+
 /** Welche Ansage gehört zum neuen Stand? Nur bei genau einer neuen Aufnahme, sonst keine. */
 export function clipFor(before: Board | null, board: Board | null): string | null {
   const last = board?.last;
@@ -35,12 +38,14 @@ function load(clip: string): Promise<ArrayBuffer> {
 
 /** Holt beim Start alle Ansagen, eine nach der anderen, die häufigen zuerst. */
 export async function preload() {
+  if (!SOUND_ON) return;
   const common = [26, 45, 60, 41, 85, 100, 0, 43, 81, 140, 180].map(String);
   const all = [...common, ...Array.from({ length: 181 }, (_, n) => n).filter(isPossibleTurn).map(String), 'leg', 'set', 'match'];
   for (const clip of all) await load(clip).catch(() => {});
 }
 
 export async function announce(clip: string) {
+  if (!SOUND_ON) return;
   const turn = ++latest;
   try {
     context ??= new AudioContext();

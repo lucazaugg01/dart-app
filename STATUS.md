@@ -79,5 +79,9 @@
 
 - Fix (Branch `ton-fix`): ein Web-Audio-Kanal statt neuer Audio-Player, Dateien vorab geladen. Am TV ungeprüft.
 
+## Ton auf Eis (Entscheid des Nutzers)
+- `SOUND_ON = false` in `src/audio/announcer.ts`. Test mit Fix: Ansagen besser, Anzeige stockte noch mehr.
+- Offen: Ruckeln am TV ohne Ton prüfen; falls es bleibt, Countdown und Übergänge in `src/tv/` entlasten.
+
 ## Nächster Schritt
-- `ton-fix` nach `main`, «Push origin», am Fernseher testen.
+- `ton-aus` nach `main`, «Push origin», am Fernseher prüfen, ob es wieder flüssig läuft.
