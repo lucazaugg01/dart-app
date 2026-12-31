@@ -1,0 +1,77 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Board } from '../cast/protocol';
+
+/** Ansage über das ganze Bild. */
+export type Moment = { title: string; text: string; playerIndex: number; long?: boolean };
+export type Count = { from: number; to: number };
+/** Was der TV gerade zeigt. who: Spieler mit der breiten Seite, bleibt beim Herunterzählen beim Werfer. */
+export type View = { board: Board; who: number; count: Count | null; moment: Moment | null };
+
+export const COUNT_MS = 700;
+const MOMENT_MS = 4000;
+const COVERED_MS = 450; // so lange braucht die Ansage, bis sie das Bild ganz verdeckt
+
+const settled = (board: Board): View => ({ board, who: board.activeIndex, count: null, moment: null });
+
+function momentFor({ last, players }: Board): Moment | null {
+  if (!last) return null;
+  const playerIndex = players.findIndex((p) => p.id === last.playerId);
+  const { name } = players[playerIndex];
+  if (last.result === 'leg' || last.result === 'set') return { title: 'Game Shot', text: `${name} · ${last.points}`, playerIndex };
+  if (last.result === 'score' && last.points === 180) return { title: 'One hundred and eighty', text: name, playerIndex, long: true };
+  return null;
+}
+
+type Step = { after: number; view: View };
+
+/** Ablauf vom alten zum neuen Stand. Der erste Schritt gilt sofort. */
+export function plan(before: Board | null, board: Board, calm = false): Step[] {
+  const now = [{ after: 0, view: settled(board) }];
+  if (!before || board.winnerId) return now;
+  const who = before.activeIndex;
+  const from = before.players[who].score;
+  const to = board.players[who]?.score;
+
+  // Ein einzelner Dart: herunterzählen, der Werfer bleibt.
+  const darts = (b: Board) => b.visit?.darts.length ?? 0;
+  if (board.turns === before.turns && darts(board) === darts(before) + 1) {
+    if (calm || from === to) return now;
+    return [{ after: 0, view: { ...settled(board), count: { from, to } } }, { after: COUNT_MS + 80, view: settled(board) }];
+  }
+
+  // Alles ausser genau einer neuen Aufnahme (Rückgängig, neu verbunden) zeigt direkt den neuen Stand.
+  if (board.turns !== before.turns + 1) return now;
+
+  const moment = momentFor(board);
+  if (moment) {
+    // Der Seitenwechsel läuft erst unter der fertigen Ansage, damit sich nicht beides gleichzeitig bewegt.
+    return [
+      { after: 0, view: { ...settled(before), moment } },
+      { after: COVERED_MS, view: { ...settled(board), moment } },
+      { after: MOMENT_MS, view: settled(board) },
+    ];
+  }
+  if (calm || before.visit) return now; // einzelne Darts sind schon heruntergezählt
+  return [{ after: 0, view: { board, who, count: { from, to }, moment: null } }, { after: COUNT_MS + 80, view: settled(board) }];
+}
+
+export function useBoardView(board: Board | null): View | null {
+  const [view, setView] = useState<View | null>(null);
+  const previous = useRef<Board | null>(null);
+  const timers = useRef<number[]>([]);
+
+  useEffect(() => {
+    const before = previous.current;
+    // Das Handy schickt nach einem Unterbruch denselben Stand nochmals: Ablauf nicht stören.
+    if (JSON.stringify(before) === JSON.stringify(board)) return;
+    previous.current = board;
+    timers.current.forEach(clearTimeout);
+    if (!board) return setView(null);
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const [first, ...later] = plan(before, board, calm);
+    setView(first.view);
+    timers.current = later.map((step) => window.setTimeout(() => setView(step.view), step.after));
+  }, [board]);
+
+  return view;
+}

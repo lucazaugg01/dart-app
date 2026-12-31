@@ -7,7 +7,7 @@ import { Game } from './Game';
 import { Setup } from './Setup';
 import { loadMatch, saveMatch } from './storage';
 
-const defaultConfig: Config = { startScore: 501, out: 'double', legsPerSet: 2, setsToWin: 1, players: defaultPlayers };
+const defaultConfig: Config = { startScore: 501, legsPerSet: 2, setsToWin: 1, players: defaultPlayers, palette: 'spieler' };
 
 export function App() {
   const [match, setMatch] = useState<Match | null>(loadMatch);

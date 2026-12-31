@@ -95,5 +95,21 @@
   Beschriftung «Legs pro Set»; Teile dieser Datei und von `ANFORDERUNGEN.md` veraltet.
 - Zu entscheiden: Anwurf pro Set wechseln wie bei Turnieren?
 
+## Oche-Design (Branch `claude/oche-design-2f7cb4`)
+- Vorlage: `entwurf/oche.html`, TV-Design «Neu». Raumcode und oche.app darin sind nur Platzhalter.
+- Etappen: 1 Spiellogik, 2 TV, 3 Handy, 4 Test am Gerät. Zuerst X01 mit 2 Spielern.
+- Etappe 1 fertig: Out, Eingabeart und Farbe pro Spieler (`src/core/players.ts`), Aufnahme Dart für Dart
+  (`throwDart`, `endVisit` in `src/core/game.ts`), alte Spielstände werden übernommen (`src/core/restore.ts`).
+  21 Tests, Build und Handy-Ablauf im Browser geprüft. Noch keine neue Oberfläche dafür.
+- Offen: Bei Double Out weiter nach dem Doppel fragen oder nur Knopf «Bust» wie im Entwurf? Die Logik kann beides.
+- Etappe 2 fertig: TV neu in `src/tv/` (`Scoreboard.tsx`, `Disc.tsx`, `useBoardView.ts` = Ablauf der Animation),
+  Schrift in `src/fonts/`, Farben in `src/theme.css`. Spiel für 1 bis 4 Spieler, Game Shot, 180, Match-Ende, Warteschirm.
+  25 Tests. Im Browser in 1920×1080, 3840×2160 und 1024×768 geprüft, **am Chromecast noch nicht**.
+- Für den Chromecast: 1rem = 1 % Bildbreite statt `cqw`, eine gemeinsame Dartscheibe als Bild, nur `transform`/`opacity`.
+  Ruckelt es: zuerst die Übergänge bei `.stats` in `tv.css` weglassen, danach die Skalierung von `.big`.
+- Farbstil (`palette`) ist in der Logik, die Auswahl auf dem Handy folgt in Etappe 3.
+- Aufräumen nach dem Gerätetest: Paket `@fontsource/oswald` wird nicht mehr gebraucht.
+
 ## Nächster Schritt
-- Nutzer erzeugt in Firefly eine Testfigur (3 Gesichter); danach Wirkung am TV prüfen, dann Einbau.
+- Etappe 3: Handy-Oberfläche. Vorschlag: vorher die TV-Anzeige kurz am Chromecast auf Ruckeln prüfen.
+- Avatare (Testfigur aus Firefly) sind zurückgestellt.

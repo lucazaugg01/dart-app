@@ -1,13 +1,12 @@
-import { getState, type Match } from '../core/game';
+import type { Match } from '../core/game';
+import { restoreMatch } from '../core/restore';
 
 // Das Handy hält den massgebenden Spielstand und speichert ihn nach jeder Änderung.
 const KEY = 'dart.match';
 
 export function loadMatch(): Match | null {
   try {
-    const match = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Match | null;
-    if (match) getState(match); // wirft, wenn die Daten unbrauchbar sind
-    return match;
+    return restoreMatch(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
   } catch {
     return null;
   }
