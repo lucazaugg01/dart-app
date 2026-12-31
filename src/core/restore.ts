@@ -1,4 +1,5 @@
-import { createMatch, endVisit, play, throwDart, type Config, type Match, type Turn } from './game.ts';
+import { isDart, type Dart } from './darts.ts';
+import { createMatch, play, type Config, type Match, type Turn } from './game.ts';
 import { COLORS, MAX_PLAYERS, newPlayer, PALETTES, type Player } from './players.ts';
 
 /** Prüft gespeicherte Einstellungen. Unbrauchbares ergibt null. Früher galt Out für alle Spieler (config.out). */
@@ -37,14 +38,19 @@ export function restoreMatch(data: any): Match | null {
 
     // Alles nochmals durchspielen: Eine unmögliche Aufnahme fällt so auf, statt später die App zu stören.
     let match = createMatch(config);
-    for (const { points, darts, bust, doubleHit, thrown } of turns) {
+    const isVisit = (darts: Dart[]) => darts.length <= 3 && darts.every(isDart);
+    for (const { points, darts, bust, doubleHit, thrown, out } of turns) {
       const turn: Turn = { points };
       if (darts) turn.darts = darts;
       if (bust || doubleHit === false) turn.bust = true;
-      match = thrown ? endVisit(thrown.reduce(throwDart, match)) : play(match, turn);
+      if (out === 'single' || out === 'double') turn.out = out;
+      if (thrown) {
+        if (!isVisit(thrown)) return null;
+        turn.thrown = thrown;
+      }
+      match = play(match, turn);
     }
-    for (const dart of visit) match = throwDart(match, dart);
-    return match;
+    return isVisit(visit) ? { ...match, visit } : null;
   } catch {
     return null;
   }

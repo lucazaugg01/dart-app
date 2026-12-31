@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../src/core/darts.ts';
-import { createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
+import { changeConfig, createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
 import { addPlayer, defaultPlayers, newPlayer } from '../src/core/players.ts';
 import { restoreConfig, restoreMatch } from '../src/core/restore.ts';
 
@@ -223,4 +223,37 @@ test('Spieler hinzufügen: freie Farbe und Kennung, Einstellungen vom letzten', 
 test('gespeicherte Einstellungen: gute bleiben, unbrauchbare ergeben null', () => {
   assert.deepEqual(restoreConfig(JSON.parse(JSON.stringify(config))), config);
   for (const bad of [null, 'x', {}, { ...config, startScore: 7 }, { ...config, players: [0, 1, 2, 3, 4].map(newPlayer) }]) assert.equal(restoreConfig(bad), null);
+});
+
+test('Einstellungen im laufenden Spiel: der Stand bleibt', () => {
+  const single = defaultPlayers.map((p) => ({ ...p, out: 'single' as const, name: 'Neu', color: 'braun' as const, input: 'darts' as const }));
+  const m = run(start(), 180, 0, { points: 120 }, 0); // Rest 1 mit Double Out: Bust, Rest 121
+  const changed = changeConfig(m, { ...config, players: single })!;
+  assert.deepEqual(getState(changed).players.map((p) => [p.name, p.score]), [['Neu', 121], ['Neu', 301]]);
+  assert.equal(getState(run(changed, { points: 120 })).players[0].score, 1); // ab jetzt gilt Single Out
+  assert.deepEqual(restoreMatch(JSON.parse(JSON.stringify(changed))), changed);
+
+  // Zurück auf Double Out: ein mit Single Out gewonnenes Leg bleibt gewonnen.
+  const won = run(changed, { points: 120 }, 0, { points: 1, darts: 1 });
+  assert.equal(getState(changeConfig(won, config)!).players[0].legsWon, 1);
+});
+
+test('Einstellungen im laufenden Spiel: Legs und Sets nur, wenn es zum Stand passt', () => {
+  const m = legForStarter(start()); // 1 Leg gewonnen, 2 Legs pro Set, 2 Sets
+  assert.equal(changeConfig(m, { ...config, legsPerSet: 1 }), null);
+  assert.equal(changeConfig(m, { ...config, legsPerSet: 5 })?.config.legsPerSet, 5);
+  assert.equal(changeConfig(m, { ...config, setsToWin: 1 })?.config.setsToWin, 1);
+  assert.equal(changeConfig(m, { ...config, startScore: 501 }), null);
+  const set = run(m, 0, 180, 0, finish); // erstes Set gewonnen
+  assert.equal(changeConfig(set, { ...config, legsPerSet: 3 }), null);
+  assert.equal(changeConfig(set, { ...config, setsToWin: 1 }), null);
+  assert.ok(changeConfig(set, { ...config, setsToWin: 3 }));
+});
+
+test('Out-Wechsel mitten in einer Aufnahme übersteht Neuladen', () => {
+  const single = { ...config, players: defaultPlayers.map((p) => ({ ...p, out: 'single' as const })) };
+  const m = throwAll(run(createMatch(single), 180, 0, 100, 0), 'S20', '0'); // Rest 1, mit Double Out wäre das Bust
+  const changed = changeConfig(m, config)!;
+  assert.equal(getState(changed).visit?.result, 'bust');
+  assert.deepEqual(restoreMatch(JSON.parse(JSON.stringify(changed))), changed);
 });

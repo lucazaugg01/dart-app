@@ -14,4 +14,8 @@
 [data-pal=spieler] [data-c=orange], .sw[data-c=orange] { --act: #9c4700; --secondary: #9c4700; --card: #432308; --muted: #ecd2bd; }
 [data-pal=spieler] [data-c=pink], .sw[data-c=pink] { --act: #a8246c; --secondary: #a8246c; --card: #45132f; --muted: #eccadc; }
 [data-pal=spieler] [data-c=grau], .sw[data-c=grau] { --act: #525c6b; --secondary: #525c6b; --card: #262b34; --muted: #d3d7dd; }
+[data-pal=spieler] [data-c=himmel], .sw[data-c=himmel] { --act: #0a5a92; --secondary: #0a5a92; --card: #092c46; --muted: #c0d9ea; }
+[data-pal=spieler] [data-c=weinrot], .sw[data-c=weinrot] { --act: #7a1238; --secondary: #7a1238; --card: #360a1b; --muted: #e6c2cf; }
+[data-pal=spieler] [data-c=oliv], .sw[data-c=oliv] { --act: #545b10; --secondary: #545b10; --card: #262909; --muted: #dcdfb9; }
+[data-pal=spieler] [data-c=braun], .sw[data-c=braun] { --act: #6b4430; --secondary: #6b4430; --card: #2f1e15; --muted: #e0cdc2; }
 .sw[data-c=schiefer] { --act: #2a3830; }
