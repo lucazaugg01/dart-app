@@ -1,6 +1,6 @@
 import type { Out } from './darts.ts';
 
-export const COLORS = ['blau', 'rot', 'gruen', 'violett', 'tuerkis', 'orange', 'pink', 'grau'] as const;
+export const COLORS = ['blau', 'rot', 'gruen', 'violett', 'tuerkis', 'orange', 'pink', 'grau', 'himmel', 'weinrot', 'oliv', 'braun'] as const;
 export type Color = (typeof COLORS)[number];
 
 /** Farbstil: jeder Spieler in seiner Farbe oder alles in einem Ton. */

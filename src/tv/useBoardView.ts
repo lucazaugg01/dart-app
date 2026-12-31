@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../cast/protocol';
 
 /** Ansage über das ganze Bild. */
-export type Moment = { title: string; text: string; playerIndex: number; long?: boolean };
+export type Moment = { title: string; text: string; playerIndex: number; long?: boolean }; // long: langer Titel (180), kleinere Schrift und kürzer zu sehen
 export type Count = { from: number; to: number };
 /** Was der TV gerade zeigt. who: Spieler mit der breiten Seite, bleibt beim Herunterzählen beim Werfer. */
 export type View = { board: Board; who: number; count: Count | null; moment: Moment | null };
 
 export const COUNT_MS = 700;
-const MOMENT_MS = 4000;
+const GAME_SHOT_MS = 4000;
+const MAX_SCORE_MS = 2000; // 180: kurz, weil das Leg weitergeht
 const COVERED_MS = 450; // so lange braucht die Ansage, bis sie das Bild ganz verdeckt
 
 const settled = (board: Board): View => ({ board, who: board.activeIndex, count: null, moment: null });
@@ -48,7 +49,7 @@ export function plan(before: Board | null, board: Board, calm = false): Step[] {
     return [
       { after: 0, view: { ...settled(before), moment } },
       { after: COVERED_MS, view: { ...settled(board), moment } },
-      { after: MOMENT_MS, view: settled(board) },
+      { after: moment.long ? MAX_SCORE_MS : GAME_SHOT_MS, view: settled(board) },
     ];
   }
   if (calm || before.visit) return now; // einzelne Darts sind schon heruntergezählt

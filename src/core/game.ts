@@ -12,8 +12,9 @@ export type Config = {
 /**
  * Eine Aufnahme. darts zählt nur, wenn sie das Leg beendet.
  * bust: von Hand gemeldet, z. B. auf 0 ohne Doppel. thrown: die Darts, falls einzeln eingegeben.
+ * out: Regel beim Eintragen, setzt play(). So ändert ein Wechsel mitten im Spiel nichts an früheren Aufnahmen.
  */
-export type Turn = { points: number; darts?: 1 | 2 | 3; bust?: true; thrown?: Dart[] };
+export type Turn = { points: number; darts?: 1 | 2 | 3; bust?: true; thrown?: Dart[]; out?: Out };
 
 // Gespeichert werden nur Einstellungen und Aufnahmen. Alles andere wird daraus berechnet,
 // darum geht "Rückgängig" auch über Spielerwechsel, Legs und Sets hinweg.
@@ -67,12 +68,14 @@ export function play(match: Match, turn: Turn): Match {
   if (!Number.isInteger(turn.points) || !isPossibleTurn(turn.points)) {
     throw new Error(`${turn.points} Punkte sind mit drei Darts nicht möglich.`);
   }
-  if (!turn.bust && isFinishAttempt(match, turn.points)) {
-    const needed = minFinishDarts(turn.points, thrower(match).out)!;
+  const player = thrower(match);
+  const out = turn.out ?? player.out;
+  const needed = minFinishDarts(turn.points, out);
+  if (!turn.bust && turn.points === player.score && needed !== null) {
     if (turn.darts === undefined) throw new Error('Angabe fehlt: Anzahl Darts.');
     if (turn.darts < needed) throw new Error(`Für ${turn.points} braucht es mindestens ${needed} Darts.`);
   }
-  return { ...match, turns: [...match.turns, turn], visit: [] };
+  return { ...match, turns: [...match.turns, { ...turn, out }], visit: [] };
 }
 
 /** Verfolgt eine Aufnahme Dart für Dart. */
@@ -106,6 +109,16 @@ export function endVisit(match: Match): Match {
   return play(match, turn);
 }
 
+/** Neue Einstellungen für das laufende Spiel. null, wenn sich dadurch der bisherige Spielstand ändern würde. */
+export function changeConfig(match: Match, config: Config): Match | null {
+  const standing = (m: Match) => {
+    const { players, activeIndex, winnerId } = getState({ ...m, visit: [] });
+    return JSON.stringify([players.map((p) => [p.id, p.score, p.legs, p.sets, p.legsWon]), activeIndex, winnerId]);
+  };
+  const changed = { ...match, config };
+  return config.startScore === match.config.startScore && standing(changed) === standing(match) ? changed : null;
+}
+
 /** Nimmt den letzten Dart zurück, wenn einzeln eingegeben wurde, sonst die letzte Aufnahme. */
 export function undo(match: Match): Match {
   if (match.visit.length) return { ...match, visit: match.visit.slice(0, -1) };
@@ -124,8 +137,9 @@ export function getState({ config, turns, visit: darts }: Match): MatchState {
   for (const turn of turns) {
     const player = players[activeIndex];
     const rest = player.score - turn.points;
-    const finished = !turn.bust && rest === 0 && minFinishDarts(turn.points, player.out) !== null;
-    const bust = turn.bust || rest < 0 || (rest === 0 && !finished) || (player.out === 'double' && rest === 1);
+    const out = turn.out ?? player.out;
+    const finished = !turn.bust && rest === 0 && minFinishDarts(turn.points, out) !== null;
+    const bust = turn.bust || rest < 0 || (rest === 0 && !finished) || (out === 'double' && rest === 1);
 
     const thrown = finished ? turn.darts! : 3;
     player.darts += thrown;

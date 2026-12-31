@@ -4,7 +4,7 @@ import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../core/dar
 import { createMatch, endVisit, getState, play, throwDart, undo, type Match, type MatchState, type PlayerState, type Turn } from '../core/game';
 import { BackIcon, CastIcon, Choice, Sheet } from './ui';
 
-type Props = { match: Match; cast: Cast; onChange: (match: Match) => void; onQuit: () => void };
+type Props = { match: Match; cast: Cast; onChange: (match: Match) => void; onSettings: () => void; onQuit: () => void };
 
 /** Was passiert mit dieser Eingabe? ok: Enter ist möglich, error: Text in Rot. */
 function judge(entry: string, player: PlayerState): { text: string; ok?: boolean; error?: boolean; wins?: boolean } {
@@ -167,12 +167,12 @@ function Won({ state, onAgain, onQuit }: { state: MatchState; onAgain: () => voi
       <h1>{winner.name}</h1>
       <p>{legs.join(' : ')} Legs · Average {winner.average.toFixed(1)}</p>
       <button className="cta" disabled={locked} onClick={onAgain}>Revanche</button>
-      <button className="sec" disabled={locked} onClick={onQuit}>Einstellungen ändern</button>
+      <button className="sec" disabled={locked} onClick={onQuit}>Neues Spiel einrichten</button>
     </div>
   );
 }
 
-export function Game({ match, cast, onChange, onQuit }: Props) {
+export function Game({ match, cast, onChange, onSettings, onQuit }: Props) {
   const [entry, setEntry] = useState('');
   const [menu, setMenu] = useState(false);
   const lastTurn = useRef(0);
@@ -214,9 +214,15 @@ export function Game({ match, cast, onChange, onQuit }: Props) {
       </div>
       {menu && (
         <Sheet title="Menü" onClose={() => setMenu(false)}>
-          <p>Beides beendet das laufende Spiel.</p>
+          {!state.winnerId && (
+            <>
+              <button className="cta" onClick={onSettings}>Einstellungen</button>
+              <p>Das Spiel läuft danach weiter.</p>
+            </>
+          )}
           <button className="sec" onClick={again}>Neu starten</button>
-          <button className="sec" onClick={onQuit}>Einstellungen ändern</button>
+          <button className="sec" onClick={onQuit}>Neues Spiel einrichten</button>
+          <p>Beides beendet das laufende Spiel.</p>
           <button className="ghost" onClick={() => setMenu(false)}>Abbrechen</button>
         </Sheet>
       )}
