@@ -119,11 +119,15 @@
 - Rückmeldung Gerätetest umgesetzt und veröffentlicht: 12 statt 8 Farben; Menü → «Einstellungen» ändert Name, Farbe,
   Out, Eingabe, Legs und Sets im laufenden Spiel (`changeConfig` in `src/core/game.ts`). Jede Aufnahme merkt sich ihr Out,
   darum bleibt der Stand gleich. Startpunkte und Anzahl Spieler nur mit neuem Spiel. 30 Tests, im Browser geprüft.
-- Zweite Rückmeldung umgesetzt, noch nicht veröffentlicht: «Einfarbig» mit allen Farben; Ausbullen vor dem Spiel
-  (`first` in `Match`, `chooseFirst`; danach wechselt der Anwurf wie bisher). 32 Tests, im Browser geprüft.
+- Zweite Rückmeldung umgesetzt und veröffentlicht (Commit `3fba63a`): «Einfarbig» mit allen Farben; Ausbullen vor dem Spiel
+  (`first` in `Match`, heute `chooseOrder`; danach wechselt der Anwurf wie bisher). 32 Tests, im Browser geprüft.
 - Neue Farben waren am TV grau: Dort lief noch die alte Seite, sie bleibt offen, bis man die Verbindung trennt. Darum meldet
   der TV jetzt seine Version (Prüfsumme aus `vite.config.ts`), das Handy zeigt bei Unterschied «TV trennen» (`useCast.ts`).
   Nur mit nachgestelltem Chromecast geprüft, **am echten Gerät noch nicht**.
+- Dritte Rückmeldung umgesetzt, noch nicht veröffentlicht: Beim Ausbullen tippt man ab drei Spielern die ganze Reihenfolge an
+  (`chooseOrder` stellt die Spielerliste um). Vor dem Ausbullen läuft am TV ein Zeichentrick (Vorlage des Nutzers,
+  `src/tv/BullOff.tsx`), gut 5 Sekunden, ohne Ton, bei jedem neuen Spiel ab zwei Spielern. 34 Tests, im Browser geprüft.
+  **Ob er auf dem alten Chromecast flüssig läuft, ist noch nicht geprüft.**
 - Noch nicht in der App: Cricket und 701 (im Entwurf gestaltet), Umfang mit dem Nutzer absprechen.
 
 ## Nächster Schritt

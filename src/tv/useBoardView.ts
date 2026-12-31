@@ -4,8 +4,8 @@ import type { Board } from '../cast/protocol';
 /** Ansage über das ganze Bild. */
 export type Moment = { title: string; text: string; playerIndex: number; long?: boolean }; // long: langer Titel (180), kleinere Schrift und kürzer zu sehen
 export type Count = { from: number; to: number };
-/** Was der TV gerade zeigt. who: Spieler mit der breiten Seite, bleibt beim Herunterzählen beim Werfer. */
-export type View = { board: Board; who: number; count: Count | null; moment: Moment | null };
+/** Was der TV gerade zeigt. who: Spieler mit der breiten Seite, bleibt beim Herunterzählen beim Werfer. intro: Zeichentrick vor dem Ausbullen. */
+export type View = { board: Board; who: number; count: Count | null; moment: Moment | null; intro?: boolean };
 
 export const COUNT_MS = 700;
 const GAME_SHOT_MS = 4000;
@@ -28,6 +28,11 @@ type Step = { after: number; view: View };
 /** Ablauf vom alten zum neuen Stand. Der erste Schritt gilt sofort. */
 export function plan(before: Board | null, board: Board, calm = false): Step[] {
   const now = [{ after: 0, view: settled(board) }];
+  if (board.bullOff) {
+    // Mit "Zurück" direkt nach der Wahl kommt man nochmals hierher, dann ohne Film.
+    const back = before && !before.bullOff && before.turns === 0;
+    return [{ after: 0, view: { ...settled(board), intro: !calm && !back } }];
+  }
   if (!before || board.winnerId) return now;
   const who = before.activeIndex;
   const from = before.players[who].score;

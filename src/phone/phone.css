@@ -118,6 +118,8 @@ header button::after, .step::after { content: ''; position: absolute; top: -5px;
 .bulloff h1 { font: 700 44px/1.05 var(--display); text-transform: uppercase; color: var(--accent); }
 .bulloff p { margin-bottom: 10px; color: var(--muted); }
 .bulloff [data-c] { height: 68px; padding: 0 12px; border-radius: 10px; background: var(--act); font: 700 28px var(--display); text-transform: uppercase; }
+.bulloff [data-c] b { margin-right: 10px; color: var(--accent); }
+.bulloff [data-c]:disabled { opacity: 0.6; }
 
 /* Hinweis: Der TV läuft noch mit einer alten Version */
 .notice { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border: 1px solid var(--accent); border-radius: 8px; font-size: 13px; line-height: 1.3; }

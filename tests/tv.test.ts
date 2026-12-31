@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toBoard } from '../src/cast/protocol.ts';
-import { createMatch, endVisit, play, throwDart, type Match } from '../src/core/game.ts';
+import { chooseOrder, createMatch, endVisit, play, throwDart, type Match } from '../src/core/game.ts';
 import { defaultPlayers } from '../src/core/players.ts';
 import { plan } from '../src/tv/useBoardView.ts';
 
@@ -35,4 +35,13 @@ test('Ansagen: 180 und gewonnenes Leg, nicht beim Match-Ende', () => {
 test('Rückgängig und erste Verbindung zeigen sofort den Stand', () => {
   assert.deepEqual(steps(play(start, { points: 60 }), start), [[0, null, null]]);
   assert.equal(plan(null, toBoard(start)!).length, 1);
+});
+
+test('Film vor dem Ausbullen: bei neuem Spiel, nicht nach Zurück', () => {
+  const open = createMatch(start.config, null);
+  const intro = (before: Match | null, calm = false) => plan(toBoard(before), toBoard(open)!, calm)[0].view.intro;
+  assert.equal(intro(null), true);
+  assert.equal(intro(play(start, { points: 60 })), true); // Revanche oder Neustart
+  assert.equal(intro(chooseOrder(open, [1, 0])), false);
+  assert.equal(intro(null, true), false);
 });

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../src/core/darts.ts';
-import { changeConfig, chooseFirst, createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
+import { changeConfig, chooseOrder, completeOrder, createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
 import { addPlayer, COLORS, defaultPlayers, newPlayer } from '../src/core/players.ts';
 import { restoreConfig, restoreMatch } from '../src/core/restore.ts';
 
@@ -264,13 +264,13 @@ test('Ausbullen: wer am nächsten ist, beginnt; danach wechselt der Anwurf', () 
   assert.equal(getState(open).bullOff, true);
   assert.throws(() => run(open, 60), /wer beginnt/);
   assert.throws(() => throwAll(open, 'T20'), /wer beginnt/);
-  assert.throws(() => chooseFirst(open, 2), /gibt es nicht/);
+  assert.throws(() => chooseOrder(open, [1, 1]), /fehlt jemand/);
 
-  const m = chooseFirst(open, 1);
+  const m = chooseOrder(open, [1, 0]);
   assert.deepEqual([getState(m).activeIndex, getState(m).starterIndex, getState(m).bullOff], [1, 1, false]);
   const next = getState(legForStarter(m)); // Spieler 2 gewinnt, jetzt wirft Spieler 1 an
   assert.deepEqual([next.players[1].legs, next.activeIndex, next.starterIndex], [1, 0, 0]);
-  assert.throws(() => chooseFirst(run(m, 60), 0), /läuft schon/);
+  assert.throws(() => chooseOrder(run(m, 60), [0, 1]), /läuft schon/);
 
   assert.deepEqual(undo(m), open); // falsch getippt: nochmals wählen
   assert.deepEqual(undo(run(m, 60)), m);
@@ -286,4 +286,20 @@ test('jede Farbe hat Farbwerte, pro Spieler und einfarbig', () => {
     assert.ok(css.includes(`[data-pal=spieler] [data-c=${color}]`), color);
     assert.ok(css.includes(`[data-pal=${color}] {`), color);
   }
+});
+
+test('Ausbullen zu viert: geworfen wird in der Reihenfolge der Treffer', () => {
+  const open = createMatch({ ...config, players: [0, 1, 2, 3].map(newPlayer) }, null);
+  let m = chooseOrder(open, [2, 0, 3, 1]);
+  const order: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const s = getState(m);
+    order.push(s.players[s.activeIndex].id);
+    m = run(m, 60);
+  }
+  assert.deepEqual(order, ['p3', 'p1', 'p4', 'p2', 'p3']);
+  assert.throws(() => chooseOrder(open, [2, 0, 3]), /fehlt jemand/);
+  assert.deepEqual(completeOrder([2, 0, 3], 4), [2, 0, 3, 1]);
+  assert.deepEqual(completeOrder([2], 4), [2, 3, 0, 1]);
+  assert.deepEqual(completeOrder([], 3), [0, 1, 2]);
 });
