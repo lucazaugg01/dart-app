@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkout, isPossibleTurn, minFinishDarts } from '../src/core/darts.ts';
-import { createMatch, getState, isFinishAttempt, play, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
-import { defaultPlayers } from '../src/core/players.ts';
+import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../src/core/darts.ts';
+import { createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
+import { defaultPlayers, newPlayer } from '../src/core/players.ts';
+import { restoreMatch } from '../src/core/restore.ts';
 
-const config: Config = { startScore: 301, out: 'double', legsPerSet: 2, setsToWin: 2, players: defaultPlayers };
+const config: Config = { startScore: 301, legsPerSet: 2, setsToWin: 2, players: defaultPlayers, palette: 'spieler' };
 const start = (change: Partial<Config> = {}) => createMatch({ ...config, ...change });
 const run = (match: Match, ...turns: (number | Turn)[]) =>
   turns.reduce<Match>((m, t) => play(m, typeof t === 'number' ? { points: t } : t), match);
-const finish: Turn = { points: 121, darts: 3, doubleHit: true };
+const finish: Turn = { points: 121, darts: 3 };
+const throwAll = (match: Match, ...darts: Dart[]) => darts.reduce(throwDart, match);
 // Wer anwirft, hat nach 180 noch 121 und checkt in der zweiten Aufnahme.
 const legForStarter = (m: Match) => run(m, 180, 0, finish);
 
@@ -70,16 +72,17 @@ test('Checkout-Vorschlag', () => {
 
 test('Bust: zu viel, Rest 1 oder kein Doppel setzt zurück', () => {
   const at121 = run(start(), 180, 0);
-  for (const turn of [{ points: 140 }, { points: 120 }, { points: 121, doubleHit: false }]) {
+  for (const turn of [{ points: 140 }, { points: 120 }, { points: 121, bust: true }]) {
     const s = getState(run(at121, turn));
     assert.equal(s.players[0].score, 121);
     assert.equal(s.last?.result, 'bust');
+    assert.equal(s.players[0].lastScore, 'bust');
     assert.equal(s.activeIndex, 1);
   }
 });
 
 test('Single Out: Rest 1 ist erlaubt, Finish ohne Doppel auch', () => {
-  const single = run(start({ out: 'single' }), 180, 0, 120, 0);
+  const single = run(start({ players: defaultPlayers.map((p) => ({ ...p, out: 'single' })) }), 180, 0, 120, 0);
   assert.equal(getState(single).players[0].score, 1);
   assert.equal(getState(run(single, { points: 1, darts: 1 })).last?.result, 'leg');
 });
@@ -87,16 +90,15 @@ test('Single Out: Rest 1 ist erlaubt, Finish ohne Doppel auch', () => {
 test('Finish verlangt die nötigen Angaben', () => {
   const at121 = run(start(), 180, 0);
   assert.equal(isFinishAttempt(at121, 121), true);
-  assert.throws(() => run(at121, 121), /Doppel/);
-  assert.throws(() => run(at121, { points: 121, doubleHit: true }), /Anzahl Darts/);
-  assert.throws(() => run(at121, { points: 121, doubleHit: true, darts: 2 }), /mindestens 3/);
+  assert.throws(() => run(at121, 121), /Anzahl Darts/);
+  assert.throws(() => run(at121, { points: 121, darts: 2 }), /mindestens 3/);
 });
 
 test('Legs, Sets, Anwurfwechsel und Sieg', () => {
   let m = legForStarter(start());
   let s = getState(m);
   assert.equal(s.last?.result, 'leg');
-  assert.equal(s.activeIndex, 1);
+  assert.deepEqual([s.activeIndex, s.starterIndex], [1, 1]);
   assert.deepEqual(s.players.map((p) => p.score), [301, 301]);
 
   m = run(m, 0, 180, 0, finish); // Spieler 1 gewinnt als Zweiter
@@ -109,6 +111,7 @@ test('Legs, Sets, Anwurfwechsel und Sieg', () => {
   m = run(m, 0, 180, 0, finish);
   s = getState(m);
   assert.equal(s.winnerId, 'p1');
+  assert.deepEqual(s.players.map((p) => p.legsWon), [4, 0]);
   assert.equal(s.last?.result, 'match');
   assert.throws(() => run(m, 60), /beendet/);
 });
@@ -121,6 +124,89 @@ test('Rückgängig geht über Spielerwechsel und Leg-Ende hinaus', () => {
 });
 
 test('mehr als 2 Spieler sind möglich', () => {
-  const players = [...defaultPlayers, { id: 'p3', name: 'Spieler 3' }];
+  const players = [0, 1, 2, 3].map(newPlayer);
   assert.equal(getState(run(start({ players }), 60, 60)).activeIndex, 2);
+  assert.equal(getState(run(start({ players }), 60, 60, 60, 60)).activeIndex, 0);
+  assert.equal(new Set(players.map((p) => p.color)).size, 4);
+  assert.equal(getState(run(start({ players: [newPlayer(0)] }), 60, 60)).players[0].score, 181);
+});
+
+test('Out gilt pro Spieler', () => {
+  const players = [defaultPlayers[0], { ...defaultPlayers[1], out: 'single' as const }];
+  const m = run(start({ players }), 180, 180, 120, 120); // beide lassen Rest 1
+  assert.deepEqual(getState(m).players.map((p) => p.score), [121, 1]);
+  assert.equal(getState(run(m, 0, { points: 1, darts: 1 })).last?.result, 'leg');
+});
+
+test('Dart für Dart: Rest läuft mit, gewechselt wird erst am Schluss', () => {
+  let m = throwAll(start(), 'T20', 'S5');
+  let s = getState(m);
+  assert.deepEqual([s.players[0].score, s.players[0].lastScore, s.activeIndex, s.visit?.result], [236, 65, 0, 'open']);
+  assert.equal(s.players[0].legDarts, 0); // zählt erst nach dem Abschluss
+  m = endVisit(m); // dritter Dart fehlt und zählt als Miss
+  s = getState(m);
+  assert.deepEqual([s.players[0].score, s.players[0].legDarts, s.activeIndex, s.visit], [236, 3, 1, null]);
+  assert.throws(() => endVisit(m), /noch kein Dart/);
+  assert.throws(() => throwAll(m, 'T25'), /gibt es nicht/);
+  assert.throws(() => throwAll(m, '0', '0', '0', '0'), /schon fertig/);
+});
+
+test('Dart für Dart: Finish und Bust', () => {
+  const at121 = run(start(), 180, 0);
+  const won = endVisit(throwAll(at121, 'T20', 'T11', 'D14'));
+  assert.equal(getState(won).last?.result, 'leg');
+
+  const at40 = run(start(), 180, 0, 81, 0);
+  const early = throwAll(at40, 'D20');
+  assert.equal(getState(early).visit?.result, 'win');
+  assert.throws(() => throwAll(early, 'S1'), /schon fertig/);
+  assert.equal(endVisit(early).turns.at(-1)?.darts, 1);
+
+  const busts: Dart[][] = [['S20', 'S20'], ['T20'], ['T13']]; // kein Doppel, zu viel, Rest 1
+  for (const darts of busts) {
+    const m = throwAll(at40, ...darts);
+    assert.equal(getState(m).visit?.result, 'bust');
+    assert.equal(getState(m).players[0].score, 40);
+    const s = getState(endVisit(m));
+    assert.deepEqual([s.players[0].score, s.last?.result, s.activeIndex], [40, 'bust', 1]);
+  }
+  const single = { ...at40, config: { ...config, players: defaultPlayers.map((p) => ({ ...p, out: 'single' as const })) } };
+  assert.equal(getState(throwAll(single, 'S20', 'S20')).visit?.result, 'win');
+});
+
+test('Rückgängig nimmt bei einzelnen Darts nur den letzten Dart zurück', () => {
+  const two = throwAll(start(), 'T20', 'S5');
+  assert.deepEqual(undo(two).visit, ['T20']);
+  assert.deepEqual(undo(endVisit(two)), throwAll(start(), 'T20'));
+});
+
+test('eine Gesamtsumme ersetzt eine angefangene Aufnahme', () => {
+  const s = getState(run(throwAll(start(), 'T20'), 100));
+  assert.deepEqual([s.players[0].score, s.visit], [201, null]);
+});
+
+test('gespeicherter Stand bleibt beim Laden gleich', () => {
+  let m = endVisit(throwAll(start(), 'T20', 'S5'));
+  m = throwAll(run(m, 100, { points: 60, bust: true }), 'T19');
+  assert.deepEqual(restoreMatch(JSON.parse(JSON.stringify(m))), m);
+});
+
+test('Spielstand der alten App wird übernommen', () => {
+  const old = {
+    config: { startScore: 301, out: 'double', legsPerSet: 2, setsToWin: 1, players: [{ id: 'p1', name: 'Lena' }, { id: 'p2', name: 'Marco' }] },
+    turns: [{ points: 180 }, { points: 0 }, { points: 121, doubleHit: false }, { points: 60 }, { points: 121, darts: 3, doubleHit: true }],
+  };
+  const m = restoreMatch(old)!;
+  assert.deepEqual(m.config.players.map((p) => [p.name, p.color, p.out, p.input]), [['Lena', 'blau', 'double', 'total'], ['Marco', 'rot', 'double', 'total']]);
+  assert.deepEqual(getState(m).players.map((p) => p.legs), [1, 0]);
+  assert.equal(getState(undo(undo(undo(m)))).last?.points, 0);
+  assert.equal(restoreMatch({ ...old, config: { ...old.config, out: 'single' } , turns: [] })!.config.players[1].out, 'single');
+});
+
+test('unbrauchbare Spielstände ergeben kein Spiel statt eines Absturzes', () => {
+  const good = JSON.parse(JSON.stringify(throwAll(start(), 'T20')));
+  const bad = [null, 5, 'x', [], {}, { config: {} }, { ...good, turns: null }, { ...good, turns: [{ points: 179 }] }, { ...good, visit: ['T25'] },
+    { ...good, turns: [{ points: 5, thrown: ['X9'] }] }, { ...good, config: { ...good.config, players: [] } }, { ...good, config: { ...good.config, legsPerSet: 0 } }];
+  for (const data of bad) assert.equal(restoreMatch(data), null, JSON.stringify(data));
+  assert.notEqual(restoreMatch(good), null);
 });

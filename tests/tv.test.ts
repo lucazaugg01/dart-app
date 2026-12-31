@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { toBoard } from '../src/cast/protocol.ts';
+import { createMatch, endVisit, play, throwDart, type Match } from '../src/core/game.ts';
+import { defaultPlayers } from '../src/core/players.ts';
+import { plan } from '../src/tv/useBoardView.ts';
+
+const start = createMatch({ startScore: 301, legsPerSet: 2, setsToWin: 1, players: defaultPlayers, palette: 'spieler' });
+const steps = (before: Match, after: Match) => plan(toBoard(before), toBoard(after)!).map(({ view }) => [view.who, view.count, view.moment?.title ?? null]);
+
+test('Aufnahme: zuerst herunterzählen, dann wechseln', () => {
+  assert.deepEqual(steps(start, play(start, { points: 60 })), [[0, { from: 301, to: 241 }, null], [1, null, null]]);
+  assert.deepEqual(steps(start, play(start, { points: 60, bust: true })), [[0, { from: 301, to: 301 }, null], [1, null, null]]);
+});
+
+test('Dart für Dart: jeder Dart zählt herunter, am Schluss nur noch wechseln', () => {
+  const one = throwDart(start, 'T20');
+  assert.deepEqual(steps(start, one), [[0, { from: 301, to: 241 }, null], [0, null, null]]);
+  assert.deepEqual(steps(one, throwDart(one, '0')), [[0, null, null]]);
+  assert.deepEqual(steps(one, endVisit(one)), [[1, null, null]]);
+});
+
+test('Ansagen: 180 und gewonnenes Leg, nicht beim Match-Ende', () => {
+  const m180 = play(start, { points: 180 });
+  assert.deepEqual(steps(start, m180).map((s) => s[2]), ['One hundred and eighty', 'One hundred and eighty', null]);
+  const before = play(m180, { points: 0 });
+  assert.equal(steps(before, play(before, { points: 121, darts: 3 }))[0][2], 'Game Shot');
+  const short = { ...before, config: { ...before.config, legsPerSet: 1 } };
+  assert.deepEqual(steps(short, play(short, { points: 121, darts: 3 })), [[0, null, null]]);
+});
+
+test('Rückgängig und erste Verbindung zeigen sofort den Stand', () => {
+  assert.deepEqual(steps(play(start, { points: 60 }), start), [[0, null, null]]);
+  assert.equal(plan(null, toBoard(start)!).length, 1);
+});

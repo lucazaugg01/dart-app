@@ -1,8 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { announce, clipFor, preload } from '../audio/announcer';
 import { CAST_NAMESPACE, type Board, type StateMessage } from '../cast/protocol';
-import '@fontsource/oswald/latin-400.css';
-import '@fontsource/oswald/latin-600.css';
+import '../fonts/fonts.css';
 import '../theme.css';
 import './tv.css';
 import { Scoreboard } from './Scoreboard';

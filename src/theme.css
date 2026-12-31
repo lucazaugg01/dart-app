@@ -21,12 +21,18 @@
 }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto, system-ui, sans-serif; }
 
-/* Farben für den Fernseher (Stil "Gerät": Anthrazit mit Signalorange) */
-:root {
-  --tv-bg: #1b1c1e;
-  --tv-ink: #ece8df;
-  --tv-dim: #8d8f91;
-  --tv-line: #3b3d40;
-  --tv-accent: #ff5b14;
-  --tv-on-accent: #16100c;
-}
+/* Farben des Oche-Designs. data-pal = Farbstil, data-c = Farbe eines Spielers.
+   --act: Fläche am Wurf, --card: Fläche sonst, --accent: Hervorhebung. */
+:root { --background: #17201b; --card: #1f2a24; --foreground: #ece7da; --muted: #a3ada5; --act: #2a3830; --accent: #d9b766; --accent-fg: #17201b; --line-soft: rgb(236 231 218 / 0.14); --label: rgb(236 231 218 / 0.74); }
+[data-pal=blau] { --background: #0d1424; --card: #162038; --muted: #a4aec4; --act: #1c44b8; --accent: #ffa04a; --accent-fg: #0d1424; }
+[data-pal=rot] { --background: #15100e; --card: #241c19; --muted: #b5a89f; --act: #a3271d; --accent: #f6cd74; --accent-fg: #15100e; }
+[data-pal=gruen] { --background: #0f1211; --card: #1b201e; --muted: #a7afab; --act: #0c6b45; --accent: #f7c948; --accent-fg: #0f1211; }
+[data-pal=spieler] { --background: #0c0e13; --card: #191c24; --muted: #a9aeb9; --act: #282d38; --accent: #ffc247; --accent-fg: #0c0e13; }
+[data-pal=spieler] [data-c=blau] { --act: #1c44b8; --card: #14234f; --muted: #c3cce6; }
+[data-pal=spieler] [data-c=rot] { --act: #ab2a1f; --card: #481a15; --muted: #e8c9c4; }
+[data-pal=spieler] [data-c=gruen] { --act: #0c6b45; --card: #0e3526; --muted: #bfd9cd; }
+[data-pal=spieler] [data-c=violett] { --act: #6a2f9e; --card: #2f1a47; --muted: #d8c8e8; }
+[data-pal=spieler] [data-c=tuerkis] { --act: #0b6675; --card: #0b323a; --muted: #bfdce1; }
+[data-pal=spieler] [data-c=orange] { --act: #9c4700; --card: #432308; --muted: #ecd2bd; }
+[data-pal=spieler] [data-c=pink] { --act: #a8246c; --card: #45132f; --muted: #eccadc; }
+[data-pal=spieler] [data-c=grau] { --act: #525c6b; --card: #262b34; --muted: #d3d7dd; }

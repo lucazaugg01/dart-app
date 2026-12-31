@@ -31,7 +31,7 @@ export function Setup({ config, onChange, onStart }: Props) {
     <div className="screen">
       <h1>Neues Spiel</h1>
       <Choice label="Spiel" value={config.startScore} options={[[301, '301'], [501, '501']]} onChange={(startScore) => set({ startScore })} />
-      <Choice label="Beenden mit" value={config.out} options={[['single', 'Single Out'], ['double', 'Double Out']]} onChange={(out) => set({ out })} />
+      <Choice label="Beenden mit" value={config.players[0].out} options={[['single', 'Single Out'], ['double', 'Double Out']]} onChange={(out) => set({ players: config.players.map((p) => ({ ...p, out })) })} />
       <Stepper label="Legs pro Set" value={config.legsPerSet} onChange={(legsPerSet) => set({ legsPerSet })} />
       <Stepper label="Sets zum Sieg" value={config.setsToWin} onChange={(setsToWin) => set({ setsToWin })} />
       {config.players.map((player, i) => (

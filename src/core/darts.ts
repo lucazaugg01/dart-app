@@ -6,6 +6,17 @@ const darts = [0, ...singles, ...doubles, ...triples];
 
 export type Out = 'single' | 'double';
 
+/** Ein einzelner Dart: '0' (Miss) oder Feld mit S/D/T, z. B. 'S20', 'D25' (Bull), 'T19'. */
+export type Dart = '0' | `${'S' | 'D' | 'T'}${number}`;
+
+export function isDart(dart: string): dart is Dart {
+  return dart === '0' || /^([SDT]([1-9]|1\d|20)|[SD]25)$/.test(dart);
+}
+
+export function dartPoints(dart: Dart): number {
+  return dart === '0' ? 0 : { S: 1, D: 2, T: 3 }[dart[0] as 'S' | 'D' | 'T'] * Number(dart.slice(1));
+}
+
 /** Kleinste Anzahl Darts, mit der genau diese Punkte als Finish möglich sind, sonst null. */
 export function minFinishDarts(points: number, out: Out): 1 | 2 | 3 | null {
   const last = out === 'double' ? doubles : darts.filter((d) => d > 0);

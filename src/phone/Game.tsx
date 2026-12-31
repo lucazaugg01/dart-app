@@ -95,14 +95,14 @@ export function Game({ match, onChange, onQuit }: Props) {
   }
 
   // Nur Zahlen, mit denen ein Finish möglich ist, ergeben Knöpfe.
-  const needed = asking ? minFinishDarts(points, match.config.out)! : 1;
+  const needed = asking ? minFinishDarts(points, player.out)! : 1;
   const dartChoices = ([1, 2, 3] as const).filter((d) => d >= needed);
   const color = `player-${(state.activeIndex % 2) + 1}`;
 
   return (
     <div className="screen">
       <header className="row">
-        <span>{match.config.startScore} · {match.config.out === 'double' ? 'Double' : 'Single'} Out</span>
+        <span>{match.config.startScore} · {player.out === 'double' ? 'Double' : 'Single'} Out</span>
         <button onClick={() => window.confirm('Spiel wirklich beenden?') && onQuit()}>Beenden</button>
       </header>
       <section className={`active ${color}`}>
@@ -116,13 +116,13 @@ export function Game({ match, onChange, onQuit }: Props) {
         {error && <p role="alert">{error}</p>}
         {asking ? (
           <div className="ask" role="dialog" aria-label="Finish">
-            <p>{match.config.out === 'double' ? 'Mit welchem Dart war das Doppel getroffen?' : 'Mit wie vielen Darts beendet?'}</p>
+            <p>{player.out === 'double' ? 'Mit welchem Dart war das Doppel getroffen?' : 'Mit wie vielen Darts beendet?'}</p>
             <div className="choice">
               {dartChoices.map((darts) => (
-                <button key={darts} onClick={() => enter({ points, darts, doubleHit: match.config.out === 'double' ? true : undefined })}>{darts}. Dart</button>
+                <button key={darts} onClick={() => enter({ points, darts })}>{darts}. Dart</button>
               ))}
             </div>
-            {match.config.out === 'double' && <button onClick={() => enter({ points, doubleHit: false })}>Kein Doppel, also Bust</button>}
+            {player.out === 'double' && <button onClick={() => enter({ points, bust: true })}>Kein Doppel, also Bust</button>}
             <button onClick={() => setAsking(false)}>Eingabe ändern</button>
           </div>
         ) : (
