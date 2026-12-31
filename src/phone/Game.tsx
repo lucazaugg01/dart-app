@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Cast } from '../cast/useCast';
 import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../core/darts';
-import { chooseFirst, createMatch, endVisit, getState, play, throwDart, undo, type Config, type Match, type MatchState, type PlayerState, type Turn } from '../core/game';
+import { chooseOrder, completeOrder, createMatch, endVisit, getState, play, throwDart, undo, type Config, type Match, type MatchState, type PlayerState, type Turn } from '../core/game';
 import { BackIcon, CastIcon, CastNotice, Choice, Sheet } from './ui';
 
 type Props = { match: Match; cast: Cast; onChange: (match: Match) => void; onSettings: () => void; onQuit: () => void };
@@ -154,13 +154,19 @@ function DartInput({ state, onDart, onUndo, onNext }: { state: MatchState; onDar
   );
 }
 
-function BullOff({ state, onChoose }: { state: MatchState; onChoose: (index: number) => void }) {
+/** Die Namen werden der Reihe nach angetippt. Der letzte ergibt sich von selbst. */
+function BullOff({ state, picked, onPick, onRest }: { state: MatchState; picked: number[]; onPick: (index: number) => void; onRest: () => void }) {
+  const { players } = state;
+  const question = ['Alle werfen einen Dart aufs Bull. Wer war am nächsten?', 'Wer war am zweitnächsten?', 'Wer war am drittnächsten?'][picked.length];
   return (
     <div className="bulloff">
       <h1>Ausbullen</h1>
-      <p>Alle werfen einen Dart aufs Bull. Wer war am nächsten?</p>
-      {state.players.map((p, i) => <button key={p.id} data-c={p.color} onClick={() => onChoose(i)}>{p.name}</button>)}
-      <button className="ghost" onClick={() => onChoose(0)}>Ohne Ausbullen, {state.players[0].name} beginnt</button>
+      <p role="status">{question}</p>
+      {players.map((p, i) => {
+        const place = picked.indexOf(i) + 1;
+        return <button key={p.id} data-c={p.color} disabled={place > 0} onClick={() => onPick(i)}>{place > 0 && <b>{place}.</b>}{p.name}</button>;
+      })}
+      <button className="ghost" onClick={onRest}>{picked.length ? 'Übrige wie in der Liste' : `Ohne Ausbullen, ${players[0].name} beginnt`}</button>
     </div>
   );
 }
@@ -189,6 +195,7 @@ function Won({ state, onAgain, onQuit }: { state: MatchState; onAgain: () => voi
 export function Game({ match, cast, onChange, onSettings, onQuit }: Props) {
   const [entry, setEntry] = useState('');
   const [menu, setMenu] = useState(false);
+  const [picked, setPicked] = useState<number[]>([]); // Reihenfolge beim Ausbullen, soweit schon angetippt
   const lastTurn = useRef(Date.now()); // auch der Tipp auf "Game on" zählt: Ein Doppeltipp soll niemanden wählen
   const state = getState(match);
   const player = state.players[state.activeIndex];
@@ -198,17 +205,27 @@ export function Game({ match, cast, onChange, onSettings, onQuit }: Props) {
     if (Date.now() - lastTurn.current < 400) return;
     lastTurn.current = Date.now();
     setEntry('');
+    setPicked([]);
     onChange(next());
+  }
+
+  function pick(next: number[]) {
+    if (Date.now() - lastTurn.current < 400) return;
+    const { length } = state.players;
+    if (next.length < length - 1) setPicked(next);
+    else commit(() => chooseOrder(match, completeOrder(next, length)));
   }
 
   function back() {
     if (entry) setEntry('');
+    else if (picked.length) setPicked(picked.slice(0, -1));
     else onChange(undo(match));
   }
 
   function again() {
     setMenu(false);
     setEntry('');
+    setPicked([]);
     lastTurn.current = Date.now();
     onChange(newMatch(match.config));
   }
@@ -216,9 +233,11 @@ export function Game({ match, cast, onChange, onSettings, onQuit }: Props) {
   return (
     <>
       <div className="ph">
-        <Header cast={cast} canUndo={entry !== '' || undo(match) !== match && !state.bullOff} onUndo={back} onMenu={() => setMenu(true)} />
+        <Header cast={cast} canUndo={entry !== '' || picked.length > 0 || undo(match) !== match && !state.bullOff} onUndo={back} onMenu={() => setMenu(true)} />
         <CastNotice cast={cast} />
-        {state.bullOff ? <BullOff state={state} onChoose={(i) => commit(() => chooseFirst(match, i))} /> : state.winnerId ? <Won state={state} onAgain={again} onQuit={onQuit} /> : (
+        {state.bullOff ? (
+          <BullOff state={state} picked={picked} onPick={(i) => pick([...picked, i])} onRest={() => pick(completeOrder(picked, state.players.length))} />
+        ) : state.winnerId ? <Won state={state} onAgain={again} onQuit={onQuit} /> : (
           <div className="scroll">
             <Status state={state} />
             {/* Neuer Schlüssel pro Aufnahme: Nachfrage und Treble-Wahl gelten nicht für den nächsten Spieler. */}

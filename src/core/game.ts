@@ -52,11 +52,23 @@ export function createMatch(config: Config, first: number | null = 0): Match {
   return { config, first, turns: [], visit: [] };
 }
 
-/** Legt nach dem Ausbullen fest, wer beginnt. */
-export function chooseFirst(match: Match, first: number): Match {
-  if (!match.config.players[first]) throw new Error('Diesen Spieler gibt es nicht.');
+/**
+ * Legt nach dem Ausbullen die Wurfreihenfolge fest (Positionen in der Liste, der nächste am Bull zuerst).
+ * Zu zweit behält jeder seine Seite, nur der Start ändert sich. Ab drei Spielern wird die Liste umgestellt.
+ */
+export function chooseOrder(match: Match, order: number[]): Match {
+  const { players } = match.config;
   if (match.turns.length || match.visit.length) throw new Error('Das Spiel läuft schon.');
-  return { ...match, first };
+  if (order.length !== players.length || players.some((_, i) => !order.includes(i))) throw new Error('In der Reihenfolge fehlt jemand.');
+  if (players.length <= 2) return { ...match, first: order[0] };
+  return { ...match, config: { ...match.config, players: order.map((i) => players[i]) }, first: 0 };
+}
+
+/** Ergänzt eine angefangene Reihenfolge: Die übrigen folgen wie in der Liste, ab dem zuletzt Gewählten. */
+export function completeOrder(picked: number[], count: number): number[] {
+  const start = picked.length ? picked[picked.length - 1] + 1 : 0;
+  const rest = Array.from({ length: count }, (_, i) => (start + i) % count).filter((i) => !picked.includes(i));
+  return [...picked, ...rest];
 }
 
 /** true, wenn diese Punkte das Leg beenden können; dann braucht play() die Dartzahl oder bust. */

@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import type { Board } from '../cast/protocol';
 import { checkout } from '../core/darts';
+import { BullOff } from './BullOff';
 import { Disc, DiscPicture } from './Disc';
 import { COUNT_MS, useBoardView, type Count, type View } from './useBoardView';
 
@@ -76,12 +77,6 @@ function Play({ view }: { view: View }) {
   );
 }
 
-function BullOff() {
-  return (
-    <div className="full wait bulloff"><DiscPicture /><h1>Ausbullen</h1><p>Wer am nächsten beim Bull ist, beginnt</p></div>
-  );
-}
-
 function Summary({ board }: { board: Board }) {
   const winner = board.players.find((p) => p.id === board.winnerId)!;
   return (
@@ -115,7 +110,7 @@ export function Scoreboard({ board }: { board: Board | null }) {
   const { moment } = view;
   return (
     <div className="tv" data-pal={view.board.palette}>
-      {view.board.bullOff ? <BullOff /> : view.board.winnerId ? <Summary board={view.board} /> : <Play key={view.board.players.length} view={view} />}
+      {view.board.bullOff ? <BullOff intro={view.intro === true} /> : view.board.winnerId ? <Summary board={view.board} /> : <Play key={view.board.players.length} view={view} />}
       {moment && (
         <div className="full moment" data-c={view.board.players[moment.playerIndex].color}>
           <DiscPicture />

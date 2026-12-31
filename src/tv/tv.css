@@ -67,7 +67,6 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #000;
 .moment svg { display: block; width: 46rem; height: 2.4rem; margin: 2.2rem auto 2.4rem; fill: none; stroke: var(--accent); stroke-linecap: round; overflow: visible; }
 .moment p { font-size: 5rem; }
 .wait h1 { font-size: 17rem; line-height: 0.8; letter-spacing: 0.12em; margin: 0 -0.12em 5rem 0; color: var(--accent); }
-.wait.bulloff h1 { font-size: 13rem; letter-spacing: 0.02em; margin-right: 0; }
 .wait p { font-size: 4rem; text-transform: none; }
 .sum > .disc-back { opacity: 0.22; }
 .sum small { font-size: 2rem; letter-spacing: 0.3em; margin-right: -0.3em; color: var(--muted); font-weight: 500; }
@@ -78,6 +77,51 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #000;
 .sum th:first-child, .sum td:first-child { width: 32%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sum th:last-child { width: 22%; }
 .sum .won td { color: var(--accent); }
+/* ---------- Ausbullen mit Zeichentrick. Alles bewegt sich nur mit transform und opacity. ---------- */
+.bulloff h1 { font-size: 13rem; letter-spacing: 0.02em; margin: 0 0 4rem; }
+.bulloff .cut, .bulloff .cut h1 { overflow: hidden; }
+.scene, .scene * { position: absolute; }
+.scene { left: 0; top: 0; width: 100%; height: 100%; animation: shake 0.35s 2s both; }
+.scene .group { left: 0; top: 0; width: 100%; height: 100%; }
+.enter { animation: enter 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.tumble { transform-origin: 43.75rem 56.25rem; animation: wobble 1.1s 2.3s ease-in-out both, fall 0.6s 3.4s cubic-bezier(0.55, 0, 0.9, 0.4) forwards; will-change: transform; }
+.before { animation: hide 0.01s 2s both; }
+.after { animation: show 0.01s 2s both; }
+.pupil { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #1d2b25; animation: look 0.25s 1.25s ease-out both; }
+.cap { transform-origin: 50% 81%; animation: cap 0.7s 2s cubic-bezier(0.3, 1.4, 0.5, 1) both; will-change: transform; }
+.stars { animation: stars 1.5s 2.15s linear both; }
+.stars img { animation: spin 0.6s 2.15s linear 3; }
+.notes { animation: notes 1.1s 0.7s ease-out both; }
+.dart { left: 0; top: 0; transform-origin: 0.3125rem 50%; }
+.stuck { transform: translate(47.9375rem, 25rem) rotate(-10deg); }
+.flyer { animation: fly 0.6s 1.4s cubic-bezier(0.45, 0, 0.9, 0.6) both; will-change: transform; }
+.dust { left: 48.25rem; top: 28rem; width: 0; height: 0; }
+.dust i { border-radius: 50%; background: var(--foreground); animation: dust 0.6s 2s ease-out both; }
+.thunk { left: 56rem; top: 14.5rem; font-size: 7rem; font-weight: 700; letter-spacing: 0.03em; color: var(--accent); transform-origin: 0 100%; animation: thunk 0.9s 2s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+/* Titel wie mit Kreide geschrieben: Fenster und Inhalt gleiten gegeneinander, so steht der Text still. */
+.intro .cut { animation: cut 0.55s 3.95s cubic-bezier(0.6, 0, 0.3, 1) both; }
+.intro .cut h1 { animation: uncut 0.55s 3.95s cubic-bezier(0.6, 0, 0.3, 1) both; }
+.intro p { animation: show 0.4s 4.55s both; }
+@keyframes enter { from { transform: translateY(40rem); } }
+@keyframes look { to { transform: translate(0.625rem, -0.25rem); } }
+@keyframes hide { to { opacity: 0; } }
+@keyframes show { from { opacity: 0; } }
+@keyframes notes { 0% { opacity: 0; } 25% { opacity: 0.9; } 100% { opacity: 0; transform: translate(-2.5rem, -5.625rem); } }
+@keyframes fly {
+  0% { transform: translate(110.9375rem, 4.5rem) rotate(-22deg); opacity: 1; }
+  99% { transform: translate(47.9375rem, 25rem) rotate(-10deg); opacity: 1; }
+  100% { transform: translate(47.9375rem, 25rem) rotate(-10deg); opacity: 0; }
+}
+@keyframes cap { 45% { transform: translate(-0.625rem, -10.625rem) rotate(-28deg); } 100% { transform: translate(-1.625rem, -0.875rem) rotate(-14deg); } }
+@keyframes stars { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes dust { from { opacity: 0.9; transform: scale(0.3); } to { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes thunk { 0% { opacity: 0; transform: scale(0.2) rotate(-12deg); } 25% { opacity: 1; transform: scale(1.1) rotate(-8deg); } 75% { opacity: 1; transform: rotate(-8deg); } 100% { opacity: 0; transform: rotate(-8deg); } }
+@keyframes wobble { 0% { transform: none; } 20% { transform: rotate(5deg); } 45% { transform: rotate(-6deg); } 70% { transform: rotate(7deg); } 100% { transform: rotate(-4deg); } }
+@keyframes fall { from { transform: rotate(-4deg); } to { transform: translate(-3.75rem, 16.25rem) rotate(-92deg); opacity: 0; } }
+@keyframes shake { 20% { transform: translate(-0.5rem, 0.25rem); } 40% { transform: translate(0.44rem, -0.31rem); } 60% { transform: translate(-0.31rem, 0.19rem); } 80% { transform: translate(0.19rem, -0.13rem); } }
+@keyframes cut { from { transform: translateX(-100%); } }
+@keyframes uncut { from { transform: translateX(100%); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.96); } }
 @media (prefers-reduced-motion: reduce) {
