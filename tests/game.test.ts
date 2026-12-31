@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../src/core/darts.ts';
-import { changeConfig, createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
-import { addPlayer, defaultPlayers, newPlayer } from '../src/core/players.ts';
+import { changeConfig, chooseFirst, createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
+import { addPlayer, COLORS, defaultPlayers, newPlayer } from '../src/core/players.ts';
 import { restoreConfig, restoreMatch } from '../src/core/restore.ts';
 
 const config: Config = { startScore: 301, legsPerSet: 2, setsToWin: 2, players: defaultPlayers, palette: 'spieler' };
@@ -256,4 +257,33 @@ test('Out-Wechsel mitten in einer Aufnahme übersteht Neuladen', () => {
   const changed = changeConfig(m, config)!;
   assert.equal(getState(changed).visit?.result, 'bust');
   assert.deepEqual(restoreMatch(JSON.parse(JSON.stringify(changed))), changed);
+});
+
+test('Ausbullen: wer am nächsten ist, beginnt; danach wechselt der Anwurf', () => {
+  const open = createMatch(config, null);
+  assert.equal(getState(open).bullOff, true);
+  assert.throws(() => run(open, 60), /wer beginnt/);
+  assert.throws(() => throwAll(open, 'T20'), /wer beginnt/);
+  assert.throws(() => chooseFirst(open, 2), /gibt es nicht/);
+
+  const m = chooseFirst(open, 1);
+  assert.deepEqual([getState(m).activeIndex, getState(m).starterIndex, getState(m).bullOff], [1, 1, false]);
+  const next = getState(legForStarter(m)); // Spieler 2 gewinnt, jetzt wirft Spieler 1 an
+  assert.deepEqual([next.players[1].legs, next.activeIndex, next.starterIndex], [1, 0, 0]);
+  assert.throws(() => chooseFirst(run(m, 60), 0), /läuft schon/);
+
+  assert.deepEqual(undo(m), open); // falsch getippt: nochmals wählen
+  assert.deepEqual(undo(run(m, 60)), m);
+  const alone = createMatch({ ...config, players: [newPlayer(0)] });
+  assert.equal(undo(alone), alone);
+  for (const match of [open, m, run(m, 60)]) assert.deepEqual(restoreMatch(JSON.parse(JSON.stringify(match))), match);
+  assert.equal(restoreMatch({ ...m, first: 5 }), null);
+});
+
+test('jede Farbe hat Farbwerte, pro Spieler und einfarbig', () => {
+  const css = readFileSync('src/theme.css', 'utf8');
+  for (const color of COLORS) {
+    assert.ok(css.includes(`[data-pal=spieler] [data-c=${color}]`), color);
+    assert.ok(css.includes(`[data-pal=${color}] {`), color);
+  }
 });

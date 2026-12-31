@@ -9,7 +9,7 @@ export type View = { board: Board; who: number; count: Count | null; moment: Mom
 
 export const COUNT_MS = 700;
 const GAME_SHOT_MS = 4000;
-const MAX_SCORE_MS = 2000; // 180: kurz, weil das Leg weitergeht
+const MAX_SCORE_MS = 1500; // 180: kurz, weil das Leg weitergeht
 const COVERED_MS = 450; // so lange braucht die Ansage, bis sie das Bild ganz verdeckt
 
 const settled = (board: Board): View => ({ board, who: board.activeIndex, count: null, moment: null });

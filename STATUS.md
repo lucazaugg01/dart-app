@@ -108,7 +108,7 @@
   veröffentlicht und am Chromecast getestet: läuft flüssig (zu Lesbarkeit und Farben noch keine Rückmeldung).
 - Für den Chromecast: 1rem = 1 % Bildbreite statt `cqw`, eine gemeinsame Dartscheibe als Bild, nur `transform`/`opacity`.
   Ruckelt es: zuerst die Übergänge bei `.stats` in `tv.css` weglassen, danach die Skalierung von `.big`.
-- Ansage 180 nach Rückmeldung von 4 auf 2 Sekunden gekürzt, Game Shot bleibt bei 4 (`useBoardView.ts`).
+- Ansage 180 nach Rückmeldung von 4 auf 1,5 Sekunden gekürzt, Game Shot bleibt bei 4 (`useBoardView.ts`).
 - Aufräumen nach dem Gerätetest: Paket `@fontsource/oswald` wird nicht mehr gebraucht.
 
 - Etappe 3 fertig: Handy neu in `src/phone/` (`Setup.tsx` Start und Spieler-Blatt, `Game.tsx` Eingabe, `ui.tsx` Bausteine).
@@ -116,9 +116,14 @@
   Doppeltipps auf Aufnahme, Nachfrage und Sieg-Knöpfe sind abgefangen. 27 Tests. Im Browser bei 360, 390 und 430 px
   Breite geprüft (auch 360×640), **auf dem Handy noch nicht**.
 - Geändert gegenüber früher: immer dunkles Design; «Zurück» löscht die Aufnahme, ohne die alte Zahl wieder einzusetzen.
-- Rückmeldung Gerätetest umgesetzt, noch nicht veröffentlicht: 12 statt 8 Farben; Menü → «Einstellungen» ändert Name, Farbe,
+- Rückmeldung Gerätetest umgesetzt und veröffentlicht: 12 statt 8 Farben; Menü → «Einstellungen» ändert Name, Farbe,
   Out, Eingabe, Legs und Sets im laufenden Spiel (`changeConfig` in `src/core/game.ts`). Jede Aufnahme merkt sich ihr Out,
   darum bleibt der Stand gleich. Startpunkte und Anzahl Spieler nur mit neuem Spiel. 30 Tests, im Browser geprüft.
+- Zweite Rückmeldung umgesetzt, noch nicht veröffentlicht: «Einfarbig» mit allen Farben; Ausbullen vor dem Spiel
+  (`first` in `Match`, `chooseFirst`; danach wechselt der Anwurf wie bisher). 32 Tests, im Browser geprüft.
+- Neue Farben waren am TV grau: Dort lief noch die alte Seite, sie bleibt offen, bis man die Verbindung trennt. Darum meldet
+  der TV jetzt seine Version (Prüfsumme aus `vite.config.ts`), das Handy zeigt bei Unterschied «TV trennen» (`useCast.ts`).
+  Nur mit nachgestelltem Chromecast geprüft, **am echten Gerät noch nicht**.
 - Noch nicht in der App: Cricket und 701 (im Entwurf gestaltet), Umfang mit dem Nutzer absprechen.
 
 ## Nächster Schritt

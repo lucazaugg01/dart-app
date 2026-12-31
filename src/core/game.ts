@@ -19,7 +19,8 @@ export type Turn = { points: number; darts?: 1 | 2 | 3; bust?: true; thrown?: Da
 // Gespeichert werden nur Einstellungen und Aufnahmen. Alles andere wird daraus berechnet,
 // darum geht "Rückgängig" auch über Spielerwechsel, Legs und Sets hinweg.
 // visit sind die schon eingegebenen Darts der laufenden Aufnahme (nur bei Eingabe Dart für Dart).
-export type Match = { config: Config; turns: Turn[]; visit: Dart[] };
+// first ist der Spieler, der das erste Leg anwirft (Position in der Liste). null: Es wird noch ausgebullt.
+export type Match = { config: Config; first: number | null; turns: Turn[]; visit: Dart[] };
 
 /** Stand der laufenden Aufnahme. Bei bust gilt wieder der Rest von vorher. */
 export type Visit = { darts: Dart[]; rest: number; points: number; result: 'open' | 'bust' | 'win' };
@@ -41,13 +42,21 @@ export type MatchState = {
   players: PlayerState[];
   activeIndex: number;
   starterIndex: number; // hat das laufende Leg angeworfen
+  bullOff: boolean; // es ist noch offen, wer beginnt
   winnerId: string | null;
   last: { playerId: string; points: number; result: TurnResult } | null;
   visit: Visit | null; // läuft gerade Dart für Dart; Rest und letzte Aufnahme des Werfers sind schon angepasst
 };
 
-export function createMatch(config: Config): Match {
-  return { config, turns: [], visit: [] };
+export function createMatch(config: Config, first: number | null = 0): Match {
+  return { config, first, turns: [], visit: [] };
+}
+
+/** Legt nach dem Ausbullen fest, wer beginnt. */
+export function chooseFirst(match: Match, first: number): Match {
+  if (!match.config.players[first]) throw new Error('Diesen Spieler gibt es nicht.');
+  if (match.turns.length || match.visit.length) throw new Error('Das Spiel läuft schon.');
+  return { ...match, first };
 }
 
 /** true, wenn diese Punkte das Leg beenden können; dann braucht play() die Dartzahl oder bust. */
@@ -64,6 +73,7 @@ function thrower(match: Match): PlayerState {
 
 /** Trägt eine ganze Aufnahme ein. Eine angefangene Eingabe Dart für Dart wird dadurch ersetzt. */
 export function play(match: Match, turn: Turn): Match {
+  if (match.first === null) throw new Error('Es ist noch offen, wer beginnt.');
   if (getState(match).winnerId) throw new Error('Das Spiel ist schon beendet.');
   if (!Number.isInteger(turn.points) || !isPossibleTurn(turn.points)) {
     throw new Error(`${turn.points} Punkte sind mit drei Darts nicht möglich.`);
@@ -92,6 +102,7 @@ export function follow(rest: number, darts: Dart[], out: Out): Visit {
 
 /** Fügt der laufenden Aufnahme einen Dart hinzu. Der Spieler wechselt erst mit endVisit(). */
 export function throwDart(match: Match, dart: Dart): Match {
+  if (match.first === null) throw new Error('Es ist noch offen, wer beginnt.');
   const { winnerId, visit } = getState(match);
   if (winnerId) throw new Error('Das Spiel ist schon beendet.');
   if (!isDart(dart)) throw new Error(`Das Feld ${dart} gibt es nicht.`);
@@ -119,17 +130,18 @@ export function changeConfig(match: Match, config: Config): Match | null {
   return config.startScore === match.config.startScore && standing(changed) === standing(match) ? changed : null;
 }
 
-/** Nimmt den letzten Dart zurück, wenn einzeln eingegeben wurde, sonst die letzte Aufnahme. */
+/** Nimmt den letzten Dart zurück, wenn einzeln eingegeben wurde, sonst die letzte Aufnahme, ganz am Anfang die Wahl nach dem Ausbullen. */
 export function undo(match: Match): Match {
   if (match.visit.length) return { ...match, visit: match.visit.slice(0, -1) };
+  if (!match.turns.length) return match.config.players.length > 1 ? { ...match, first: null } : match;
   return { ...match, turns: match.turns.slice(0, -1), visit: match.turns.at(-1)?.thrown?.slice(0, -1) ?? [] };
 }
 
-export function getState({ config, turns, visit: darts }: Match): MatchState {
+export function getState({ config, first, turns, visit: darts }: Match): MatchState {
   const players = config.players.map((p) => ({
     ...p, score: config.startScore as number, legs: 0, legsWon: 0, sets: 0, highest: 0, average: 0, points: 0, darts: 0, legDarts: 0, lastScore: null as PlayerState['lastScore'],
   }));
-  let activeIndex = 0;
+  let activeIndex = first ?? 0;
   let legsPlayed = 0;
   let winnerId: string | null = null;
   let last: MatchState['last'] = null;
@@ -176,7 +188,7 @@ export function getState({ config, turns, visit: darts }: Match): MatchState {
         p.lastScore = null;
         if (result === 'set') p.legs = 0;
       }
-      activeIndex = legsPlayed % players.length;
+      activeIndex = ((first ?? 0) + legsPlayed) % players.length;
     } else if (!finished) {
       activeIndex = (activeIndex + 1) % players.length;
     }
@@ -193,7 +205,8 @@ export function getState({ config, turns, visit: darts }: Match): MatchState {
   return {
     players: players.map(({ points, darts, ...p }) => ({ ...p, average: darts ? (points / darts) * 3 : 0 })),
     activeIndex,
-    starterIndex: legsPlayed % players.length,
+    starterIndex: ((first ?? 0) + legsPlayed) % players.length,
+    bullOff: first === null,
     winnerId,
     last,
     visit,

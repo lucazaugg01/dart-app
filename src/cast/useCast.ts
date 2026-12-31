@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CAST_APP_ID, CAST_NAMESPACE, type Board, type StateMessage } from './protocol';
+import { CAST_APP_ID, CAST_NAMESPACE, version, type Board, type StateMessage } from './protocol';
 
 // Die Cast-Bibliothek von Google bringt keine Typen mit.
 declare global {
@@ -17,6 +17,9 @@ const SDK_URL = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCast
 export function useCast() {
   const [status, setStatus] = useState<CastStatus>('loading');
   const [error, setError] = useState('');
+  const [outdated, setOutdated] = useState(false);
+  const listening = useRef<unknown>(null); // Verbindung, auf deren Antworten schon gehört wird
+  const silence = useRef(0);
   // Der letzte Stand, damit er nach einem Unterbruch erneut gesendet werden kann.
   const latest = useRef<Board | null>(null);
 
@@ -30,6 +33,25 @@ export function useCast() {
     );
   }
 
+  // Der TV meldet seine Version. Seiten von früher antworten gar nicht, darum gilt auch Schweigen als alt.
+  function checkVersion(session: any) {
+    if (listening.current === session) return;
+    listening.current = session;
+    clearTimeout(silence.current);
+    setOutdated(false);
+    if (!session) return;
+    silence.current = window.setTimeout(() => setOutdated(true), 10000);
+    session.addMessageListener(CAST_NAMESPACE, (_: string, text: string) => {
+      if (listening.current !== session) return;
+      clearTimeout(silence.current);
+      try {
+        setOutdated(JSON.parse(text).version !== version());
+      } catch {
+        setOutdated(true);
+      }
+    });
+  }
+
   useEffect(() => {
     function init() {
       const { framework } = window.cast;
@@ -41,6 +63,7 @@ export function useCast() {
       const update = () => {
         const connected = context.getCurrentSession() !== null;
         setStatus(connected ? 'connected' : 'disconnected');
+        checkVersion(context.getCurrentSession());
         if (connected) push();
       };
       context.addEventListener(framework.CastContextEventType.SESSION_STATE_CHANGED, update);
@@ -65,11 +88,15 @@ export function useCast() {
     window.cast.framework.CastContext.getInstance().requestSession().catch(() => {});
   }
 
+  function disconnect() {
+    window.cast.framework.CastContext.getInstance().endCurrentSession(true); // true: auch die Seite auf dem TV beenden
+  }
+
   function send(board: Board | null) {
     latest.current = board;
     push();
   }
 
-  return { status, error, connect, send };
+  return { status, error, outdated, connect, disconnect, send };
 }
 export type Cast = ReturnType<typeof useCast>;
