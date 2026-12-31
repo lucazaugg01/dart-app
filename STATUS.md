@@ -1,4 +1,4 @@
-# Projektstand (29.12.2026)
+# Projektstand (31.12.2026)
 
 ## Architektur
 - React + TypeScript + Vite. `src/core/` Spiellogik, `src/phone/` Handy-Oberfläche; TV, Cast, Ton folgen.
@@ -12,7 +12,6 @@
 - `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/`, `.claude/launch.json`
 
 ## Bekannte Fehler und Risiken
-- Eingabe nimmt unmögliche Aufnahmen an (z. B. 179).
 - Ungeprüft: Casting aus installierter Web-App. TV vermutlich 16:9, noch nicht nachgemessen.
 
 ## Offen
@@ -81,7 +80,20 @@
 
 ## Ton auf Eis (Entscheid des Nutzers)
 - `SOUND_ON = false` in `src/audio/announcer.ts`. Test mit Fix: Ansagen besser, Anzeige stockte noch mehr.
-- Offen: Ruckeln am TV ohne Ton prüfen; falls es bleibt, Countdown und Übergänge in `src/tv/` entlasten.
+- Am TV geprüft (30.12.2026): ohne Ton läuft die Anzeige gut. Vor erneutem Einschalten das Ruckeln mit Ton lösen.
+
+## Avatare (Etappe 8, begonnen)
+- Wunsch: Menschen, Comic mit Umriss, 10 Figuren, je 3 Gesichter (normal, Freude, Ärger).
+- SVG-Entwurf `entwurf/avatare.html` abgelehnt (zu flach, langweilig). Bilder kommen aus Adobe Firefly.
+
+## Audit (31.12.2026, Branch `audit-fixes`)
+- Behoben: übliche Checkout-Vorschläge (`src/core/darts.ts`), Sieg-Knöpfe 1 Sekunde gesperrt gegen Doppeltipp
+  (`src/phone/Game.tsx`), kein Checkout-Flackern beim Herunterzählen (`src/tv/Scoreboard.tsx`).
+  Am Computer geprüft, am Chromecast noch nicht.
+- Offen, mittel: «Miss» trägt sofort 0 ein (Doppeltipp); nach Sendefehler kein neuer Versuch (`src/cast/useCast.ts`).
+- Offen, klein: App wird weiss, wenn Speichern scheitert; sehr breite Namen am TV bei 9 Sets/Legs;
+  Beschriftung «Legs pro Set»; Teile dieser Datei und von `ANFORDERUNGEN.md` veraltet.
+- Zu entscheiden: Anwurf pro Set wechseln wie bei Turnieren?
 
 ## Nächster Schritt
-- `ton-aus` nach `main`, «Push origin», am Fernseher prüfen, ob es wieder flüssig läuft.
+- Nutzer erzeugt in Firefly eine Testfigur (3 Gesichter); danach Wirkung am TV prüfen, dann Einbau.

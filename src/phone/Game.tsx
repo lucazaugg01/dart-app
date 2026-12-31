@@ -1,8 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isPossibleTurn, minFinishDarts } from '../core/darts';
 import { createMatch, getState, isFinishAttempt, play, undo, type Match, type Turn } from '../core/game';
 
 type Props = { match: Match; onChange: (match: Match) => void; onQuit: () => void };
+
+// Kurz gesperrt: Die Knöpfe erscheinen dort, wo eben noch der letzte Dart getippt wurde.
+// Ein Doppeltipp würde sonst sofort ein neues Spiel starten und den Sieg löschen.
+function WinnerButtons({ onAgain, onBack, onQuit }: { onAgain: () => void; onBack: () => void; onQuit: () => void }) {
+  const [locked, setLocked] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setLocked(false), 1000);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <>
+      <button className="main bottom" disabled={locked} onClick={onAgain}>Nochmals spielen</button>
+      <button disabled={locked} onClick={onBack}>Rückgängig</button>
+      <button disabled={locked} onClick={onQuit}>Neues Spiel</button>
+    </>
+  );
+}
 
 export function Game({ match, onChange, onQuit }: Props) {
   const [input, setInput] = useState('');
@@ -72,9 +89,7 @@ export function Game({ match, onChange, onQuit }: Props) {
             <tr><th>Höchste Aufnahme</th>{state.players.map((p) => <td key={p.id}>{p.highest}</td>)}</tr>
           </tbody>
         </table>
-        <button className="main bottom" onClick={() => onChange(createMatch(match.config))}>Nochmals spielen</button>
-        <button onClick={back}>Rückgängig</button>
-        <button onClick={onQuit}>Neues Spiel</button>
+        <WinnerButtons onAgain={() => onChange(createMatch(match.config))} onBack={back} onQuit={onQuit} />
       </div>
     );
   }

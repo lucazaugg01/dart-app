@@ -47,6 +47,21 @@ test('Checkout-Vorschlag', () => {
   assert.deepEqual(checkout(40, 'double'), ['D20']);
   assert.deepEqual(checkout(18, 'single'), ['18']);
   assert.equal(checkout(159, 'double'), null);
+  // Übliche Wege statt nur rechnerisch richtiger.
+  assert.deepEqual(checkout(60, 'double'), ['20', 'D20']);
+  assert.deepEqual(checkout(64, 'double'), ['T16', 'D8']);
+  assert.deepEqual(checkout(100, 'double'), ['T20', 'D20']);
+  for (let rest = 41; rest <= 170; rest++) assert.doesNotMatch(checkout(rest, 'double')?.at(-1) ?? '', /^D[123]$/, `${rest}`);
+  // Jeder Vorschlag ergibt genau den Rest und endet bei Double Out auf einem Doppel.
+  const value = (label: string) => label === 'Bull' ? 50 : Number(label.replace(/\D/, '')) * ({ D: 2, T: 3 }[label[0]] ?? 1);
+  for (const out of ['single', 'double'] as const) {
+    for (let rest = 1; rest <= 180; rest++) {
+      const way = checkout(rest, out);
+      if (!way) continue;
+      assert.equal(way.reduce((sum, label) => sum + value(label), 0), rest);
+      if (out === 'double') assert.match(way.at(-1)!, /^(D|Bull)/);
+    }
+  }
   // Für jeden beendbaren Rest gibt es einen Vorschlag mit der kleinsten Dartzahl.
   for (const out of ['single', 'double'] as const) {
     for (let rest = 1; rest <= 180; rest++) assert.equal(checkout(rest, out)?.length ?? null, minFinishDarts(rest, out), `${rest} ${out}`);

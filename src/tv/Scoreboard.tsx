@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../cast/protocol';
 import { checkout } from '../core/darts';
 
-type View = { board: Board; rest: number[]; active: number; notice: string | null };
+type View = { board: Board; rest: number[]; active: number; notice: string | null; counting?: boolean };
 
 // Meldung an der Stelle des Checkouts, nur bei besonderen Ereignissen.
 function notice({ last, players }: Board): string | null {
@@ -48,7 +48,7 @@ function useAnimatedBoard(board: Board | null) {
     const legOver = last.result === 'leg' || last.result === 'set';
     const from = before.players[thrower].score;
     const to = bust ? from : from - last.points;
-    const start: View = { ...settled(before), active: thrower, notice: bust ? notice(board) : null };
+    const start: View = { ...settled(before), active: thrower, notice: bust ? notice(board) : null, counting: to !== from };
     const withRest = (value: number) => start.rest.map((r, i) => (i === thrower ? value : r));
     setView(start);
 
@@ -129,7 +129,8 @@ export function Scoreboard({ board }: { board: Board | null }) {
   const left = (i: number) => i * small + (i > view.active ? big - small : 0);
   const activeLeft = left(view.active);
   const rest = view.rest[view.active];
-  const way = view.notice ? null : checkout(rest, out);
+  // Beim Herunterzählen kein Vorschlag, sonst flackert er bei jeder Zahl.
+  const way = view.notice || view.counting ? null : checkout(rest, out);
 
   return (
     <div className="tv-stage" style={stage}>
