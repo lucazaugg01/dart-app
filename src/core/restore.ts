@@ -1,17 +1,13 @@
-import { createMatch, endVisit, play, throwDart, type Match, type Turn } from './game.ts';
-import { COLORS, newPlayer, PALETTES, type Player } from './players.ts';
+import { createMatch, endVisit, play, throwDart, type Config, type Match, type Turn } from './game.ts';
+import { COLORS, MAX_PLAYERS, newPlayer, PALETTES, type Player } from './players.ts';
 
-/**
- * Macht aus gespeicherten Daten wieder ein Spiel, auch aus älteren Versionen der App. Unbrauchbares ergibt null.
- * Früher galt Out für alle Spieler (config.out), und "kein Doppel" stand als doubleHit: false in der Aufnahme.
- */
-export function restoreMatch(data: any): Match | null {
+/** Prüft gespeicherte Einstellungen. Unbrauchbares ergibt null. Früher galt Out für alle Spieler (config.out). */
+export function restoreConfig(config: any): Config | null {
   try {
-    const { config, turns, visit = [] } = data;
-    const { startScore, legsPerSet, setsToWin } = config;
+    const { startScore, legsPerSet, setsToWin, palette } = config;
     const count = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
-    if (![301, 501].includes(startScore) || !count(legsPerSet) || !count(setsToWin) || !config.players.length) return null;
-
+    if (![301, 501].includes(startScore) || !count(legsPerSet) || !count(setsToWin)) return null;
+    if (!config.players.length || config.players.length > MAX_PLAYERS) return null;
     const players = config.players.map((p: any, i: number): Player => {
       if (typeof p.id !== 'string' || typeof p.name !== 'string') throw new Error('Spieler unlesbar');
       const out = p.out ?? config.out;
@@ -23,12 +19,24 @@ export function restoreMatch(data: any): Match | null {
         input: p.input === 'darts' ? 'darts' : 'total',
       };
     });
+    return { startScore, legsPerSet, setsToWin, players, palette: PALETTES.includes(palette) ? palette : 'spieler' };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Macht aus gespeicherten Daten wieder ein Spiel, auch aus älteren Versionen der App. Unbrauchbares ergibt null.
+ * Früher stand "kein Doppel" als doubleHit: false in der Aufnahme.
+ */
+export function restoreMatch(data: any): Match | null {
+  try {
+    const { turns, visit = [] } = data;
+    const config = restoreConfig(data.config);
+    if (!config) return null;
 
     // Alles nochmals durchspielen: Eine unmögliche Aufnahme fällt so auf, statt später die App zu stören.
-    let match = createMatch({
-      startScore, legsPerSet, setsToWin, players,
-      palette: PALETTES.includes(config.palette) ? config.palette : 'spieler',
-    });
+    let match = createMatch(config);
     for (const { points, darts, bust, doubleHit, thrown } of turns) {
       const turn: Turn = { points };
       if (darts) turn.darts = darts;

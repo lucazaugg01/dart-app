@@ -1,52 +1,144 @@
+import { useState } from 'react';
+import type { Cast } from '../cast/useCast';
 import type { Config } from '../core/game';
+import { addPlayer, COLORS, MAX_PLAYERS, type Color, type Palette, type Player } from '../core/players';
+import { CastIcon, Choice, RemoveIcon, Sheet } from './ui';
 
-type Props = { config: Config; onChange: (config: Config) => void; onStart: () => void };
+type Props = { config: Config; cast: Cast; onChange: (config: Config) => void; onStart: () => void };
 
-function Choice<T>({ label, value, options, onChange }: {
-  label: string; value: T; options: [NoInfer<T>, string][]; onChange: (value: T) => void;
-}) {
-  return (
-    <div className="choice" role="group" aria-label={label}>
-      {options.map(([option, text]) => (
-        <button key={text} aria-pressed={option === value} onClick={() => onChange(option)}>{text}</button>
-      ))}
-    </div>
-  );
-}
+const COLOR_NAMES: Record<Color | 'schiefer', string> = {
+  blau: 'Blau', rot: 'Rot', gruen: 'Grün', violett: 'Violett', tuerkis: 'Türkis', orange: 'Orange', pink: 'Pink', grau: 'Grau', schiefer: 'Schiefer',
+};
+const MONO = ['blau', 'rot', 'gruen', 'schiefer'] as const;
 
 function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
   return (
-    <div className="row">
+    <div className="line">
       <span>{label}</span>
-      <button aria-label={`${label}: weniger`} disabled={value <= 1} onClick={() => onChange(value - 1)}>−</button>
+      <button className="step" aria-label={`${label}: weniger`} disabled={value <= 1} onClick={() => onChange(value - 1)}>−</button>
       <output>{value}</output>
-      <button aria-label={`${label}: mehr`} disabled={value >= 9} onClick={() => onChange(value + 1)}>+</button>
+      <button className="step" aria-label={`${label}: mehr`} disabled={value >= 9} onClick={() => onChange(value + 1)}>+</button>
     </div>
   );
 }
 
-export function Setup({ config, onChange, onStart }: Props) {
-  const set = (change: Partial<Config>) => onChange({ ...config, ...change });
+function CastCard({ cast }: { cast: Cast }) {
+  const ready = cast.status === 'connected' || cast.status === 'disconnected';
   return (
-    <div className="screen">
-      <h1>Neues Spiel</h1>
-      <Choice label="Spiel" value={config.startScore} options={[[301, '301'], [501, '501']]} onChange={(startScore) => set({ startScore })} />
-      <Choice label="Beenden mit" value={config.players[0].out} options={[['single', 'Single Out'], ['double', 'Double Out']]} onChange={(out) => set({ players: config.players.map((p) => ({ ...p, out })) })} />
-      <Stepper label="Legs pro Set" value={config.legsPerSet} onChange={(legsPerSet) => set({ legsPerSet })} />
-      <Stepper label="Sets zum Sieg" value={config.setsToWin} onChange={(setsToWin) => set({ setsToWin })} />
-      {config.players.map((player, i) => (
-        <input
-          key={player.id}
-          className={`player-${(i % 2) + 1}`}
-          aria-label={`Name von Spieler ${i + 1}`}
-          placeholder={`Spieler ${i + 1}`}
-          maxLength={12}
-          value={player.name}
-          onFocus={(e) => e.target.select()}
-          onChange={(e) => set({ players: config.players.map((p) => (p.id === player.id ? { ...p, name: e.target.value } : p)) })}
-        />
-      ))}
-      <button className="main bottom" onClick={onStart}>Spiel starten</button>
+    <div className="cast">
+      {ready
+        ? <button onClick={cast.connect}><CastIcon />{cast.status === 'connected' ? 'Mit TV verbunden' : 'Auf TV übertragen'}</button>
+        : <p>{cast.status === 'loading' ? 'Chromecast wird gesucht …' : 'Kein Chromecast in diesem Browser. Öffne die App in Chrome auf dem Android-Handy.'}</p>}
+      {cast.error && <p role="alert">{cast.error}</p>}
     </div>
+  );
+}
+
+function PlayerSheet({ player, name, config, onChange, onAll, onClose }: {
+  player: Player; name: string; config: Config; onChange: (change: Partial<Player>) => void; onAll: () => void; onClose: () => void;
+}) {
+  return (
+    <Sheet title={name} onClose={onClose}>
+      {config.palette === 'spieler' && (
+        <>
+          <div className="lab">Farbe</div>
+          <div className="sws">
+            {COLORS.map((color) => {
+              const taken = config.players.some((p) => p !== player && p.color === color);
+              return (
+                <button key={color} className="sw" data-c={color} aria-pressed={player.color === color} disabled={taken} onClick={() => onChange({ color })}>
+                  {taken ? 'vergeben' : COLOR_NAMES[color]}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      <div className="lab">Out</div>
+      <Choice label="Out" value={player.out} options={[['double', 'Double Out'], ['single', 'Single Out']]} onChange={(out) => onChange({ out })} />
+      <p className="hint">{player.out === 'double' ? 'Letzter Dart muss ein Doppel sein' : 'Letzter Dart darf jedes Feld sein'}</p>
+      <div className="lab">Eingabe</div>
+      <Choice label="Eingabe" value={player.input} options={[['total', 'Gesamtscore'], ['darts', 'Einzelne Darts']]} onChange={(input) => onChange({ input })} />
+      <p className="hint">{player.input === 'total' ? 'Summe der drei Darts eintippen, z. B. 85' : 'Jeden Dart antippen, z. B. T20, 19, D8'}</p>
+      {config.players.length > 1 && <button className="sec" onClick={onAll}>Out und Eingabe für alle übernehmen</button>}
+      <button className="cta" onClick={onClose}>Fertig</button>
+    </Sheet>
+  );
+}
+
+export function Setup({ config, cast, onChange, onStart }: Props) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const { players, palette } = config;
+  const set = (change: Partial<Config>) => onChange({ ...config, ...change });
+  const setPlayer = (id: string, change: Partial<Player>) => set({ players: players.map((p) => (p.id === id ? { ...p, ...change } : p)) });
+  const nameOf = (p: Player) => p.name.trim() || `Spieler ${players.indexOf(p) + 1}`;
+  const edited = players.find((p) => p.id === editing);
+
+  return (
+    <>
+      <div className="ph">
+        <header><b>Oche</b></header>
+        <div className="scroll">
+          <div className="lab">Spieler</div>
+          {players.map((player, i) => (
+            <div key={player.id} className="pl">
+              <div className="line">
+                <button className="dotb" data-c={player.color} aria-label={`${nameOf(player)}: Farbe ${COLOR_NAMES[palette === 'spieler' ? player.color : palette]}`} onClick={() => setEditing(player.id)}><i /></button>
+                <input
+                  aria-label={`Name von Spieler ${i + 1}`}
+                  placeholder={`Spieler ${i + 1}`}
+                  maxLength={14}
+                  autoComplete="off"
+                  enterKeyHint="done"
+                  value={player.name}
+                  onChange={(e) => setPlayer(player.id, { name: e.target.value })}
+                  onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                />
+                <button className="rm" aria-label={`${nameOf(player)} entfernen`} disabled={players.length === 1} onClick={() => set({ players: players.filter((p) => p !== player) })}><RemoveIcon /></button>
+              </div>
+              <button className="opt" onClick={() => setEditing(player.id)}>
+                <span>{player.out === 'double' ? 'Double Out' : 'Single Out'} · {player.input === 'darts' ? 'Einzelne Darts' : 'Gesamtscore'}</span><b>Ändern</b>
+              </button>
+            </div>
+          ))}
+          <button className="add" disabled={players.length === MAX_PLAYERS} onClick={() => set({ players: addPlayer(players) })}>+ Spieler hinzufügen</button>
+
+          <div className="lab">Farben</div>
+          <Choice
+            label="Farben"
+            value={palette === 'spieler' ? 'spieler' : 'mono'}
+            options={[['spieler', 'Pro Spieler'], ['mono', 'Einfarbig']]}
+            onChange={(style) => set({ palette: style === 'spieler' ? 'spieler' : palette === 'spieler' ? 'blau' : palette })}
+          />
+          {palette !== 'spieler' && (
+            <div className="sws">
+              {MONO.map((color: Palette & keyof typeof COLOR_NAMES) => (
+                <button key={color} className="sw" data-c={color} aria-pressed={palette === color} onClick={() => set({ palette: color })}>{COLOR_NAMES[color]}</button>
+              ))}
+            </div>
+          )}
+
+          <div className="lab">Startpunkte</div>
+          <Choice label="Startpunkte" value={config.startScore} options={[[301, '301'], [501, '501']]} onChange={(startScore) => set({ startScore })} />
+          <Stepper label="Legs pro Set" value={config.legsPerSet} onChange={(legsPerSet) => set({ legsPerSet })} />
+          <Stepper label="Sets zum Sieg" value={config.setsToWin} onChange={(setsToWin) => set({ setsToWin })} />
+          <CastCard cast={cast} />
+        </div>
+        <button className="cta" onClick={onStart}>Game on</button>
+      </div>
+      {edited && (
+        <PlayerSheet
+          player={edited}
+          name={nameOf(edited)}
+          config={config}
+          onChange={(change) => setPlayer(edited.id, change)}
+          onAll={() => {
+            set({ players: players.map((p) => ({ ...p, out: edited.out, input: edited.input })) });
+            setEditing(null);
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </>
   );
 }

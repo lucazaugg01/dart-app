@@ -1,144 +1,225 @@
-import { useEffect, useState } from 'react';
-import { isPossibleTurn, minFinishDarts } from '../core/darts';
-import { createMatch, getState, isFinishAttempt, play, undo, type Match, type Turn } from '../core/game';
+import { useEffect, useRef, useState } from 'react';
+import type { Cast } from '../cast/useCast';
+import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../core/darts';
+import { createMatch, endVisit, getState, play, throwDart, undo, type Match, type MatchState, type PlayerState, type Turn } from '../core/game';
+import { BackIcon, CastIcon, Choice, Sheet } from './ui';
 
-type Props = { match: Match; onChange: (match: Match) => void; onQuit: () => void };
+type Props = { match: Match; cast: Cast; onChange: (match: Match) => void; onQuit: () => void };
+
+/** Was passiert mit dieser Eingabe? ok: Enter ist möglich, error: Text in Rot. */
+function judge(entry: string, player: PlayerState): { text: string; ok?: boolean; error?: boolean; wins?: boolean } {
+  if (entry === '') return { text: 'Punkte eingeben' };
+  const points = Number(entry);
+  const left = player.score - points;
+  if (points > 180) return { error: true, text: 'Maximal 180' };
+  if (!isPossibleTurn(points)) return { error: true, text: `${points} geht mit drei Darts nicht` };
+  if (left < 0) return { ok: true, error: true, text: `Bust: nur noch ${player.score} Rest` };
+  if (left === 1 && player.out === 'double') return { ok: true, error: true, text: 'Bust: Rest 1 geht mit Double Out nicht' };
+  if (left > 0) return { ok: true, text: `Danach noch ${left}` };
+  if (minFinishDarts(points, player.out) === null) return { ok: true, error: true, text: `Bust: ${points} geht nicht mit Doppel auf 0` };
+  return { ok: true, wins: true, text: 'Damit ist das Leg gewonnen' };
+}
+
+function Header({ cast, canUndo, onUndo, onMenu }: { cast: Cast; canUndo: boolean; onUndo: () => void; onMenu: () => void }) {
+  const connected = cast.status === 'connected';
+  return (
+    <header>
+      <b>Oche</b>
+      {(connected || cast.status === 'disconnected') && (
+        <button className={connected ? 'tv on' : 'tv'} aria-label={connected ? 'Mit TV verbunden' : 'Auf TV übertragen'} onClick={cast.connect}><CastIcon /></button>
+      )}
+      {cast.error && <span role="alert">{cast.error}</span>}
+      <button className="pill fill" disabled={!canUndo} onClick={onUndo}>Zurück</button>
+      <button className="pill" onClick={onMenu}>Menü</button>
+    </header>
+  );
+}
+
+/** Der Werfer gross, die anderen klein, dazu der Checkout-Vorschlag oder eine Meldung. */
+function Status({ state }: { state: MatchState }) {
+  const { players, activeIndex, visit } = state;
+  const player = players[activeIndex];
+  const way = visit && visit.result !== 'open' ? null : checkout(player.score, player.out);
+  const possible = way && player.score <= 170 && way.length <= 3 - (visit?.darts.length ?? 0);
+  return (
+    <>
+      <div className="now" data-c={player.color}>
+        <div>
+          <small>Am Wurf</small>
+          <h1>{player.name}</h1>
+          <p>Average {player.average.toFixed(1)} · {player.legs} {player.legs === 1 ? 'Leg' : 'Legs'} · {player.out === 'double' ? 'Double' : 'Single'} Out</p>
+        </div>
+        <strong>{player.score}{visit && <span>{visit.points} geworfen</span>}</strong>
+      </div>
+      <div className="chips" role="status">
+        {visit?.result === 'bust' && <em className="error">Bust, der Rest bleibt stehen</em>}
+        {visit?.result === 'win' && <em>Leg gewonnen</em>}
+        {possible && way.map((dart, i) => <span key={i}>{dart}</span>)}
+      </div>
+      {players.length > 1 && (
+        <div className="others">
+          {players.map((p, i) => i !== activeIndex && <div key={p.id} data-c={p.color}><span>{p.name}</span>{p.score}</div>)}
+        </div>
+      )}
+    </>
+  );
+}
+
+const QUICK = [26, 41, 45, 60, 81, 85, 100, 140];
+
+function TotalInput({ player, entry, onEntry, onTurn }: { player: PlayerState; entry: string; onEntry: (entry: string) => void; onTurn: (turn: Turn) => void }) {
+  const [asking, setAsking] = useState(false);
+  const askedAt = useRef(0);
+  const verdict = judge(entry, player);
+  const points = Number(entry);
+  const needed = verdict.wins ? minFinishDarts(points, player.out)! : 1;
+
+  function enter() {
+    // Bei Double Out immer nachfragen, damit niemand ohne Doppel gewinnt.
+    if (verdict.wins && (player.out === 'double' || needed < 3)) {
+      askedAt.current = Date.now();
+      setAsking(true);
+    } else onTurn(verdict.wins ? { points, darts: 3 } : { points });
+  }
+
+  // Ein Doppeltipp auf Enter darf nicht gleich einen Knopf im Blatt auslösen.
+  function answer(turn: Turn) {
+    if (Date.now() - askedAt.current > 400) onTurn(turn);
+  }
+
+  return (
+    <>
+      <div className="entry">
+        <span className={verdict.error ? 'error' : ''} role="status">{verdict.text}</span>
+        <strong className={entry === '' ? 'empty' : ''}>{entry || '0'}</strong>
+      </div>
+      <div className="quick">
+        {QUICK.map((n) => <button key={n} onClick={() => onEntry(String(n))}>{n}</button>)}
+        <button className="fin" disabled={minFinishDarts(player.score, player.out) === null} onClick={() => onEntry(String(player.score))}>Rest {player.score}</button>
+      </div>
+      <div className="pad">
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <button key={n} onClick={() => entry.length < 3 && onEntry(String(Number(entry + n)))}>{n}</button>)}
+        <button className="back" aria-label="Ziffer löschen" onClick={() => onEntry(entry.slice(0, -1))}><BackIcon /></button>
+        <button onClick={() => entry.length < 3 && onEntry(String(Number(`${entry}0`)))}>0</button>
+        <button className="enter" disabled={!verdict.ok} onClick={enter}>Enter</button>
+      </div>
+      <div className="two">
+        <button onClick={() => onTurn({ points: 0 })}>Keine Punkte</button>
+        <button onClick={() => onTurn({ points: 0, bust: true })}>Bust</button>
+      </div>
+      {asking && (
+        <Sheet title="Game Shot" onClose={() => setAsking(false)}>
+          <p>Mit welchem Dart hat {player.name} die {points} beendet?</p>
+          <div className="three">
+            {([1, 2, 3] as const).map((darts) => <button key={darts} disabled={darts < needed} onClick={() => answer({ points, darts })}>{darts}.</button>)}
+          </div>
+          {player.out === 'double' && <button className="sec" onClick={() => answer({ points, bust: true })}>Kein Doppel, also Bust</button>}
+          <button className="ghost" onClick={() => setAsking(false)}>Abbrechen</button>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+const dartLabel = (dart: Dart) => (dart === '0' ? 'Miss' : dart === 'D25' ? 'Bull' : dart[0] === 'S' ? dart.slice(1) : dart);
+
+function DartInput({ state, onDart, onUndo, onNext }: { state: MatchState; onDart: (dart: Dart) => void; onUndo: () => void; onNext: () => void }) {
+  const [ring, setRing] = useState<'S' | 'D' | 'T'>('S');
+  const { visit } = state;
+  const darts = visit?.darts ?? [];
+  const full = darts.length === 3 || (visit !== null && visit.result !== 'open');
+  function hit(dart: Dart) {
+    onDart(dart);
+    setRing('S'); // Double und Treble gelten nur für einen Dart
+  }
+  return (
+    <>
+      <div className="slots">
+        {[0, 1, 2].map((i) => (darts[i] ? <div key={i} className="full">{dartLabel(darts[i])}</div> : <div key={i}>Dart {i + 1}</div>))}
+      </div>
+      <Choice label="Single, Double oder Treble" value={ring} options={[['S', 'Single'], ['D', 'Double'], ['T', 'Treble']]} disabled={full ? ['S', 'D', 'T'] : []} onChange={setRing} />
+      <div className="keys">
+        {Array.from({ length: 20 }, (_, i) => <button key={i} disabled={full} onClick={() => hit(`${ring}${i + 1}`)}>{i + 1}</button>)}
+        <button className="bull" disabled={full || ring === 'T'} onClick={() => hit(`${ring}25`)}>{ring === 'D' ? 'Bull' : '25'}</button>
+        <button className="miss" disabled={full} onClick={() => hit('0')}>Miss</button>
+      </div>
+      <div className="two next">
+        <button disabled={!darts.length} onClick={onUndo}>Dart zurück</button>
+        <button className="enter" disabled={!darts.length} onClick={onNext}>{visit?.result === 'win' ? 'Leg beenden' : 'Nächster Spieler'}</button>
+      </div>
+    </>
+  );
+}
 
 // Kurz gesperrt: Die Knöpfe erscheinen dort, wo eben noch der letzte Dart getippt wurde.
 // Ein Doppeltipp würde sonst sofort ein neues Spiel starten und den Sieg löschen.
-function WinnerButtons({ onAgain, onBack, onQuit }: { onAgain: () => void; onBack: () => void; onQuit: () => void }) {
+function Won({ state, onAgain, onQuit }: { state: MatchState; onAgain: () => void; onQuit: () => void }) {
   const [locked, setLocked] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setLocked(false), 1000);
     return () => clearTimeout(timer);
   }, []);
+  const winner = state.players.find((p) => p.id === state.winnerId)!;
+  const legs = state.players.map((p) => p.legsWon).sort((a, b) => b - a);
   return (
-    <>
-      <button className="main bottom" disabled={locked} onClick={onAgain}>Nochmals spielen</button>
-      <button disabled={locked} onClick={onBack}>Rückgängig</button>
-      <button disabled={locked} onClick={onQuit}>Neues Spiel</button>
-    </>
+    <div className="won">
+      <small>Match</small>
+      <h1>{winner.name}</h1>
+      <p>{legs.join(' : ')} Legs · Average {winner.average.toFixed(1)}</p>
+      <button className="cta" disabled={locked} onClick={onAgain}>Revanche</button>
+      <button className="sec" disabled={locked} onClick={onQuit}>Einstellungen ändern</button>
+    </div>
   );
 }
 
-export function Game({ match, onChange, onQuit }: Props) {
-  const [input, setInput] = useState('');
-  // Nach "Rückgängig" steht die alte Zahl da; die nächste Ziffer ersetzt sie.
-  const [restored, setRestored] = useState(false);
-  const [asking, setAsking] = useState(false);
-  const [error, setError] = useState('');
-
+export function Game({ match, cast, onChange, onQuit }: Props) {
+  const [entry, setEntry] = useState('');
+  const [menu, setMenu] = useState(false);
+  const lastTurn = useRef(0);
   const state = getState(match);
   const player = state.players[state.activeIndex];
-  const winner = state.players.find((p) => p.id === state.winnerId);
-  const nameOf = (id: string) => state.players.find((p) => p.id === id)!.name;
-  const points = Number(input);
 
-  function reset(value = '', fromUndo = false) {
-    setInput(value);
-    setRestored(fromUndo);
-    setAsking(false);
-    setError('');
-  }
-
-  function enter(turn: Turn) {
-    try {
-      onChange(play(match, turn));
-      reset();
-    } catch (e) {
-      setAsking(false);
-      setError((e as Error).message);
-    }
-  }
-
-  function submit() {
-    if (input === '') return;
-    if (isPossibleTurn(points) && isFinishAttempt(match, points)) setAsking(true);
-    else enter({ points });
-  }
-
-  function type(digit: string) {
-    const next = String(Number((restored ? '' : input) + digit));
-    if (Number(next) <= 180) reset(next);
+  // Eine Aufnahme direkt nach der anderen ist ein Doppeltipp und zählt nicht.
+  function commit(next: () => Match) {
+    if (Date.now() - lastTurn.current < 400) return;
+    lastTurn.current = Date.now();
+    setEntry('');
+    onChange(next());
   }
 
   function back() {
-    const removed = match.turns.at(-1);
-    if (!removed) return;
-    onChange(undo(match));
-    reset(String(removed.points), true);
+    if (entry) setEntry('');
+    else onChange(undo(match));
   }
 
-  const last = state.last;
-  const message = !last ? 'Los gehts!'
-    : last.result === 'bust' ? `Bust! ${nameOf(last.playerId)} bleibt stehen`
-    : last.result === 'leg' ? `Leg für ${nameOf(last.playerId)}`
-    : last.result === 'set' ? `Set für ${nameOf(last.playerId)}`
-    : `Zuletzt: ${nameOf(last.playerId)} ${last.points}`;
-
-  if (winner) {
-    return (
-      <div className="screen">
-        <h1>{winner.name} gewinnt</h1>
-        <table>
-          <thead><tr><td />{state.players.map((p) => <th key={p.id}>{p.name}</th>)}</tr></thead>
-          <tbody>
-            <tr><th>Sets</th>{state.players.map((p) => <td key={p.id}>{p.sets}</td>)}</tr>
-            <tr><th>Legs (letztes Set)</th>{state.players.map((p) => <td key={p.id}>{p.legs}</td>)}</tr>
-            <tr><th>Average</th>{state.players.map((p) => <td key={p.id}>{p.average.toFixed(1)}</td>)}</tr>
-            <tr><th>Höchste Aufnahme</th>{state.players.map((p) => <td key={p.id}>{p.highest}</td>)}</tr>
-          </tbody>
-        </table>
-        <WinnerButtons onAgain={() => onChange(createMatch(match.config))} onBack={back} onQuit={onQuit} />
-      </div>
-    );
+  function again() {
+    setMenu(false);
+    setEntry('');
+    onChange(createMatch(match.config));
   }
-
-  // Nur Zahlen, mit denen ein Finish möglich ist, ergeben Knöpfe.
-  const needed = asking ? minFinishDarts(points, player.out)! : 1;
-  const dartChoices = ([1, 2, 3] as const).filter((d) => d >= needed);
-  const color = `player-${(state.activeIndex % 2) + 1}`;
 
   return (
-    <div className="screen">
-      <header className="row">
-        <span>{match.config.startScore} · {player.out === 'double' ? 'Double' : 'Single'} Out</span>
-        <button onClick={() => window.confirm('Spiel wirklich beenden?') && onQuit()}>Beenden</button>
-      </header>
-      <section className={`active ${color}`}>
-        <div className="who"><span className="avatar" aria-hidden="true">{player.name.charAt(0).toUpperCase()}</span><strong>{player.name}</strong></div>
-        <div className="score">{player.score}</div>
-        <p>Sets {player.sets} · Legs {player.legs} · Average {player.average.toFixed(1)}</p>
-      </section>
-      <p className="message" role="status">{message}</p>
-
-      <div className="bottom">
-        {error && <p role="alert">{error}</p>}
-        {asking ? (
-          <div className="ask" role="dialog" aria-label="Finish">
-            <p>{player.out === 'double' ? 'Mit welchem Dart war das Doppel getroffen?' : 'Mit wie vielen Darts beendet?'}</p>
-            <div className="choice">
-              {dartChoices.map((darts) => (
-                <button key={darts} onClick={() => enter({ points, darts })}>{darts}. Dart</button>
-              ))}
-            </div>
-            {player.out === 'double' && <button onClick={() => enter({ points, bust: true })}>Kein Doppel, also Bust</button>}
-            <button onClick={() => setAsking(false)}>Eingabe ändern</button>
+    <>
+      <div className="ph">
+        <Header cast={cast} canUndo={match.turns.length > 0 || match.visit.length > 0 || entry !== ''} onUndo={back} onMenu={() => setMenu(true)} />
+        {state.winnerId ? <Won state={state} onAgain={again} onQuit={onQuit} /> : (
+          <div className="scroll">
+            <Status state={state} />
+            {/* Neuer Schlüssel pro Aufnahme: Nachfrage und Treble-Wahl gelten nicht für den nächsten Spieler. */}
+            {player.input === 'darts'
+              ? <DartInput key={match.turns.length} state={state} onDart={(dart) => onChange(throwDart(match, dart))} onUndo={back} onNext={() => commit(() => endVisit(match))} />
+              : <TotalInput key={match.turns.length} player={player} entry={entry} onEntry={setEntry} onTurn={(turn) => commit(() => play(match, turn))} />}
           </div>
-        ) : (
-          <>
-            <output className="input" aria-label="Punkte der Aufnahme">{input || '–'}</output>
-            <div className="keys">
-              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <button key={d} onClick={() => type(d)}>{d}</button>)}
-              <button onClick={() => enter({ points: 0 })}>Miss</button>
-              <button onClick={() => type('0')}>0</button>
-              <button aria-label="Ziffer löschen" onClick={() => reset(restored ? '' : input.slice(0, -1))}>⌫</button>
-              <button className="undo" disabled={match.turns.length === 0} onClick={back}>Rückgängig</button>
-              <button className="main enter" disabled={input === ''} onClick={submit}>Eintragen</button>
-            </div>
-          </>
         )}
       </div>
-    </div>
+      {menu && (
+        <Sheet title="Menü" onClose={() => setMenu(false)}>
+          <p>Beides beendet das laufende Spiel.</p>
+          <button className="sec" onClick={again}>Neu starten</button>
+          <button className="sec" onClick={onQuit}>Einstellungen ändern</button>
+          <button className="ghost" onClick={() => setMenu(false)}>Abbrechen</button>
+        </Sheet>
+      )}
+    </>
   );
 }
