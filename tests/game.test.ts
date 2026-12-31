@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../src/core/darts.ts';
 import { createMatch, endVisit, getState, isFinishAttempt, play, throwDart, undo, type Config, type Match, type Turn } from '../src/core/game.ts';
-import { defaultPlayers, newPlayer } from '../src/core/players.ts';
-import { restoreMatch } from '../src/core/restore.ts';
+import { addPlayer, defaultPlayers, newPlayer } from '../src/core/players.ts';
+import { restoreConfig, restoreMatch } from '../src/core/restore.ts';
 
 const config: Config = { startScore: 301, legsPerSet: 2, setsToWin: 2, players: defaultPlayers, palette: 'spieler' };
 const start = (change: Partial<Config> = {}) => createMatch({ ...config, ...change });
@@ -209,4 +209,18 @@ test('unbrauchbare Spielstände ergeben kein Spiel statt eines Absturzes', () =>
     { ...good, turns: [{ points: 5, thrown: ['X9'] }] }, { ...good, config: { ...good.config, players: [] } }, { ...good, config: { ...good.config, legsPerSet: 0 } }];
   for (const data of bad) assert.equal(restoreMatch(data), null, JSON.stringify(data));
   assert.notEqual(restoreMatch(good), null);
+});
+
+test('Spieler hinzufügen: freie Farbe und Kennung, Einstellungen vom letzten', () => {
+  const second = { ...newPlayer(1), color: 'gruen' as const, out: 'single' as const, input: 'darts' as const };
+  const list = addPlayer([second]);
+  assert.deepEqual(list[1], { id: 'p1', name: '', color: 'blau', out: 'single', input: 'darts' });
+  const four = addPlayer(addPlayer(list));
+  assert.equal(new Set(four.map((p) => p.id)).size, 4);
+  assert.equal(new Set(four.map((p) => p.color)).size, 4);
+});
+
+test('gespeicherte Einstellungen: gute bleiben, unbrauchbare ergeben null', () => {
+  assert.deepEqual(restoreConfig(JSON.parse(JSON.stringify(config))), config);
+  for (const bad of [null, 'x', {}, { ...config, startScore: 7 }, { ...config, players: [0, 1, 2, 3, 4].map(newPlayer) }]) assert.equal(restoreConfig(bad), null);
 });

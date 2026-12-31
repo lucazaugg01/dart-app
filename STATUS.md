@@ -101,15 +101,22 @@
 - Etappe 1 fertig: Out, Eingabeart und Farbe pro Spieler (`src/core/players.ts`), Aufnahme Dart für Dart
   (`throwDart`, `endVisit` in `src/core/game.ts`), alte Spielstände werden übernommen (`src/core/restore.ts`).
   21 Tests, Build und Handy-Ablauf im Browser geprüft. Noch keine neue Oberfläche dafür.
-- Offen: Bei Double Out weiter nach dem Doppel fragen oder nur Knopf «Bust» wie im Entwurf? Die Logik kann beides.
+- Entscheid Double Out: Knopf «Bust» und bei jedem Finish die Nachfrage mit «Kein Doppel, also Bust».
 - Etappe 2 fertig: TV neu in `src/tv/` (`Scoreboard.tsx`, `Disc.tsx`, `useBoardView.ts` = Ablauf der Animation),
   Schrift in `src/fonts/`, Farben in `src/theme.css`. Spiel für 1 bis 4 Spieler, Game Shot, 180, Match-Ende, Warteschirm.
-  25 Tests. Im Browser in 1920×1080, 3840×2160 und 1024×768 geprüft, **am Chromecast noch nicht**.
+  25 Tests. Im Browser in 1920×1080, 3840×2160 und 1024×768 geprüft. Am 31.12.2026
+  veröffentlicht und am Chromecast getestet: läuft flüssig (zu Lesbarkeit und Farben noch keine Rückmeldung).
 - Für den Chromecast: 1rem = 1 % Bildbreite statt `cqw`, eine gemeinsame Dartscheibe als Bild, nur `transform`/`opacity`.
   Ruckelt es: zuerst die Übergänge bei `.stats` in `tv.css` weglassen, danach die Skalierung von `.big`.
-- Farbstil (`palette`) ist in der Logik, die Auswahl auf dem Handy folgt in Etappe 3.
 - Aufräumen nach dem Gerätetest: Paket `@fontsource/oswald` wird nicht mehr gebraucht.
 
+- Etappe 3 fertig: Handy neu in `src/phone/` (`Setup.tsx` Start und Spieler-Blatt, `Game.tsx` Eingabe, `ui.tsx` Bausteine).
+  1 bis 4 Spieler, Farbstil, Gesamtscore oder einzelne Darts, Einstellungen werden gespeichert (`dart.config`).
+  Doppeltipps auf Aufnahme, Nachfrage und Sieg-Knöpfe sind abgefangen. 27 Tests. Im Browser bei 360, 390 und 430 px
+  Breite geprüft (auch 360×640), **auf dem Handy noch nicht**.
+- Geändert gegenüber früher: immer dunkles Design; «Zurück» löscht die Aufnahme, ohne die alte Zahl wieder einzusetzen.
+- Noch nicht in der App: Cricket und 701 (im Entwurf gestaltet), Umfang mit dem Nutzer absprechen.
+
 ## Nächster Schritt
-- Etappe 3: Handy-Oberfläche. Vorschlag: vorher die TV-Anzeige kurz am Chromecast auf Ruckeln prüfen.
+- Etappe 4: veröffentlichen, mit Handy und Chromecast testen, nachbessern.
 - Avatare (Testfigur aus Firefly) sind zurückgestellt.

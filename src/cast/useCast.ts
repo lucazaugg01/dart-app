@@ -72,3 +72,4 @@ export function useCast() {
 
   return { status, error, connect, send };
 }
+export type Cast = ReturnType<typeof useCast>;

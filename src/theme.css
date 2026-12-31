@@ -1,38 +1,17 @@
-/* Alle Farben an einem Ort. Dunkel ist Standard, hell folgt der Handy-Einstellung. */
-:root {
-  --bg: #101318;
-  --panel: #1c222b;
-  --line: #323a47;
-  --text: #f4f6f8;
-  --player-1: #2f7df6;
-  --player-1-dim: #152c52;
-  --player-2: #f0542d;
-  --player-2-dim: #4f2318;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root:not(.tv-root) {
-    --bg: #f4f6f8;
-    --panel: #ffffff;
-    --line: #d5dae1;
-    --text: #101318;
-    color-scheme: light;
-  }
-}
-body { margin: 0; background: var(--bg); color: var(--text); font-family: Roboto, system-ui, sans-serif; }
-
-/* Farben des Oche-Designs. data-pal = Farbstil, data-c = Farbe eines Spielers.
-   --act: Fläche am Wurf, --card: Fläche sonst, --accent: Hervorhebung. */
-:root { --background: #17201b; --card: #1f2a24; --foreground: #ece7da; --muted: #a3ada5; --act: #2a3830; --accent: #d9b766; --accent-fg: #17201b; --line-soft: rgb(236 231 218 / 0.14); --label: rgb(236 231 218 / 0.74); }
-[data-pal=blau] { --background: #0d1424; --card: #162038; --muted: #a4aec4; --act: #1c44b8; --accent: #ffa04a; --accent-fg: #0d1424; }
-[data-pal=rot] { --background: #15100e; --card: #241c19; --muted: #b5a89f; --act: #a3271d; --accent: #f6cd74; --accent-fg: #15100e; }
-[data-pal=gruen] { --background: #0f1211; --card: #1b201e; --muted: #a7afab; --act: #0c6b45; --accent: #f7c948; --accent-fg: #0f1211; }
-[data-pal=spieler] { --background: #0c0e13; --card: #191c24; --muted: #a9aeb9; --act: #282d38; --accent: #ffc247; --accent-fg: #0c0e13; }
-[data-pal=spieler] [data-c=blau] { --act: #1c44b8; --card: #14234f; --muted: #c3cce6; }
-[data-pal=spieler] [data-c=rot] { --act: #ab2a1f; --card: #481a15; --muted: #e8c9c4; }
-[data-pal=spieler] [data-c=gruen] { --act: #0c6b45; --card: #0e3526; --muted: #bfd9cd; }
-[data-pal=spieler] [data-c=violett] { --act: #6a2f9e; --card: #2f1a47; --muted: #d8c8e8; }
-[data-pal=spieler] [data-c=tuerkis] { --act: #0b6675; --card: #0b323a; --muted: #bfdce1; }
-[data-pal=spieler] [data-c=orange] { --act: #9c4700; --card: #432308; --muted: #ecd2bd; }
-[data-pal=spieler] [data-c=pink] { --act: #a8246c; --card: #45132f; --muted: #eccadc; }
-[data-pal=spieler] [data-c=grau] { --act: #525c6b; --card: #262b34; --muted: #d3d7dd; }
+/* Alle Farben an einem Ort (Oche-Design). data-pal = Farbstil, data-c = Farbe eines Spielers.
+   --act: Fläche am Wurf, --card: Fläche sonst, --accent: Hervorhebung,
+   --primary: Hauptknopf, --secondary: Knöpfe und Werferfeld auf dem Handy. */
+:root { --background: #17201b; --card: #1f2a24; --foreground: #ece7da; --muted: #a3ada5; --act: #2a3830; --secondary: #2a3830; --primary: #c23a2b; --error: #ff8a7a; --accent: #d9b766; --accent-fg: #17201b; --line-soft: rgb(236 231 218 / 0.14); --label: rgb(236 231 218 / 0.74); }
+[data-pal=blau] { --background: #0d1424; --card: #162038; --muted: #a4aec4; --act: #1c44b8; --accent: #ffa04a; --accent-fg: #0d1424; --secondary: #22304f; --primary: #c84a16; }
+[data-pal=rot] { --background: #15100e; --card: #241c19; --muted: #b5a89f; --act: #a3271d; --accent: #f6cd74; --accent-fg: #15100e; --secondary: #382c27; --primary: #c23a2b; }
+[data-pal=gruen] { --background: #0f1211; --card: #1b201e; --muted: #a7afab; --act: #0c6b45; --accent: #f7c948; --accent-fg: #0f1211; --secondary: #2b322f; --primary: #c23a2b; }
+[data-pal=spieler] { --background: #0c0e13; --card: #191c24; --muted: #a9aeb9; --act: #282d38; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #282d38; --primary: #c84a16; }
+[data-pal=spieler] [data-c=blau], .sw[data-c=blau] { --act: #1c44b8; --secondary: #1c44b8; --card: #14234f; --muted: #c3cce6; }
+[data-pal=spieler] [data-c=rot], .sw[data-c=rot] { --act: #ab2a1f; --secondary: #ab2a1f; --card: #481a15; --muted: #e8c9c4; }
+[data-pal=spieler] [data-c=gruen], .sw[data-c=gruen] { --act: #0c6b45; --secondary: #0c6b45; --card: #0e3526; --muted: #bfd9cd; }
+[data-pal=spieler] [data-c=violett], .sw[data-c=violett] { --act: #6a2f9e; --secondary: #6a2f9e; --card: #2f1a47; --muted: #d8c8e8; }
+[data-pal=spieler] [data-c=tuerkis], .sw[data-c=tuerkis] { --act: #0b6675; --secondary: #0b6675; --card: #0b323a; --muted: #bfdce1; }
+[data-pal=spieler] [data-c=orange], .sw[data-c=orange] { --act: #9c4700; --secondary: #9c4700; --card: #432308; --muted: #ecd2bd; }
+[data-pal=spieler] [data-c=pink], .sw[data-c=pink] { --act: #a8246c; --secondary: #a8246c; --card: #45132f; --muted: #eccadc; }
+[data-pal=spieler] [data-c=grau], .sw[data-c=grau] { --act: #525c6b; --secondary: #525c6b; --card: #262b34; --muted: #d3d7dd; }
+.sw[data-c=schiefer] { --act: #2a3830; }

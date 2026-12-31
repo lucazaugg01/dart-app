@@ -19,3 +19,13 @@ export const newPlayer = (index: number): Player => ({
 
 // Die erste Testversion hat 2 Spieler. Weitere kommen einfach in die Liste.
 export const defaultPlayers: Player[] = [newPlayer(0), newPlayer(1)];
+
+export const MAX_PLAYERS = 4;
+
+/** Hängt einen Spieler an: freie Farbe, Out und Eingabe wie beim letzten. Ohne Namen gilt "Spieler 3" usw. */
+export function addPlayer(players: Player[]): Player[] {
+  const free = [0, 1, 2, 3].map(newPlayer).find((p) => !players.some((q) => q.id === p.id))!;
+  const color = COLORS.find((c) => !players.some((p) => p.color === c))!;
+  const last = players[players.length - 1];
+  return [...players, { ...free, name: '', color, out: last.out, input: last.input }];
+}
