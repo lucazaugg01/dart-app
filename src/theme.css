@@ -5,6 +5,15 @@
 [data-pal=blau] { --background: #0d1424; --card: #162038; --muted: #a4aec4; --act: #1c44b8; --accent: #ffa04a; --accent-fg: #0d1424; --secondary: #22304f; --primary: #c84a16; }
 [data-pal=rot] { --background: #15100e; --card: #241c19; --muted: #b5a89f; --act: #a3271d; --accent: #f6cd74; --accent-fg: #15100e; --secondary: #382c27; --primary: #c23a2b; }
 [data-pal=gruen] { --background: #0f1211; --card: #1b201e; --muted: #a7afab; --act: #0c6b45; --accent: #f7c948; --accent-fg: #0f1211; --secondary: #2b322f; --primary: #c23a2b; }
+[data-pal=violett] { --background: #191326; --card: #2c1d40; --muted: #c0bbd0; --act: #6a2f9e; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #3b2557; --primary: #c84a16; }
+[data-pal=tuerkis] { --background: #0c1a21; --card: #112c35; --muted: #b4c5cd; --act: #0b6675; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #153b46; --primary: #c84a16; }
+[data-pal=orange] { --background: #201610; --card: #3a2414; --muted: #cac0bb; --act: #9c4700; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #4f2f17; --primary: #c84a16; }
+[data-pal=pink] { --background: #22111f; --card: #3d1a32; --muted: #cabcca; --act: #a8246c; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #542143; --primary: #c84a16; }
+[data-pal=grau] { --background: #16191f; --card: #252a32; --muted: #bec2cb; --act: #525c6b; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #323742; --primary: #c84a16; }
+[data-pal=himmel] { --background: #0c1925; --card: #11293d; --muted: #b4c4d2; --act: #0a5a92; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #153752; --primary: #c84a16; }
+[data-pal=weinrot] { --background: #1b0f18; --card: #311524; --muted: #c8b8c4; --act: #7a1238; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #421a2e; --primary: #c84a16; }
+[data-pal=oliv] { --background: #161913; --card: #262919; --muted: #c2c6b9; --act: #545b10; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #32371e; --primary: #c84a16; }
+[data-pal=braun] { --background: #191617; --card: #2c2322; --muted: #c4bebe; --act: #6b4430; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #3c2e2b; --primary: #c84a16; }
 [data-pal=spieler] { --background: #0c0e13; --card: #191c24; --muted: #a9aeb9; --act: #282d38; --accent: #ffc247; --accent-fg: #0c0e13; --secondary: #282d38; --primary: #c84a16; }
 [data-pal=spieler] [data-c=blau], .sw[data-c=blau] { --act: #1c44b8; --secondary: #1c44b8; --card: #14234f; --muted: #c3cce6; }
 [data-pal=spieler] [data-c=rot], .sw[data-c=rot] { --act: #ab2a1f; --secondary: #ab2a1f; --card: #481a15; --muted: #e8c9c4; }

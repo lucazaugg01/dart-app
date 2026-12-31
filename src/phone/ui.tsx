@@ -1,5 +1,6 @@
 // Kleine Bausteine, die mehrere Handy-Ansichten brauchen.
 import { useEffect, type ReactNode } from 'react';
+import type { Cast } from '../cast/useCast';
 
 export function Choice<T extends string | number>({ label, value, options, onChange, disabled = [], className = '' }: {
   label: string; value: T; options: [NoInfer<T>, string][]; onChange: (value: T) => void; disabled?: NoInfer<T>[]; className?: string;
@@ -28,6 +29,17 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         {children}
       </div>
     </>
+  );
+}
+
+/** Nach einer Veröffentlichung läuft auf dem TV oft noch die alte Seite, bis man die Verbindung trennt. */
+export function CastNotice({ cast }: { cast: Cast }) {
+  if (!cast.outdated) return null;
+  return (
+    <div className="notice" role="status">
+      <span>Der TV zeigt noch eine alte Version. Trenne ihn und verbinde neu.</span>
+      <button onClick={cast.disconnect}>TV trennen</button>
+    </div>
   );
 }
 

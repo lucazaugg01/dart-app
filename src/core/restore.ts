@@ -32,12 +32,12 @@ export function restoreConfig(config: any): Config | null {
  */
 export function restoreMatch(data: any): Match | null {
   try {
-    const { turns, visit = [] } = data;
+    const { turns, visit = [], first = 0 } = data;
     const config = restoreConfig(data.config);
-    if (!config) return null;
+    if (!config || (first !== null && !config.players[first])) return null;
 
     // Alles nochmals durchspielen: Eine unmögliche Aufnahme fällt so auf, statt später die App zu stören.
-    let match = createMatch(config);
+    let match = createMatch(config, first);
     const isVisit = (darts: Dart[]) => darts.length <= 3 && darts.every(isDart);
     for (const { points, darts, bust, doubleHit, thrown, out } of turns) {
       const turn: Turn = { points };
@@ -50,7 +50,7 @@ export function restoreMatch(data: any): Match | null {
       }
       match = play(match, turn);
     }
-    return isVisit(visit) ? { ...match, visit } : null;
+    return isVisit(visit) && !(first === null && visit.length) ? { ...match, visit } : null;
   } catch {
     return null;
   }

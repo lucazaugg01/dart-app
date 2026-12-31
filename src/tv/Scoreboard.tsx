@@ -76,6 +76,12 @@ function Play({ view }: { view: View }) {
   );
 }
 
+function BullOff() {
+  return (
+    <div className="full wait bulloff"><DiscPicture /><h1>Ausbullen</h1><p>Wer am nächsten beim Bull ist, beginnt</p></div>
+  );
+}
+
 function Summary({ board }: { board: Board }) {
   const winner = board.players.find((p) => p.id === board.winnerId)!;
   return (
@@ -109,7 +115,7 @@ export function Scoreboard({ board }: { board: Board | null }) {
   const { moment } = view;
   return (
     <div className="tv" data-pal={view.board.palette}>
-      {view.board.winnerId ? <Summary board={view.board} /> : <Play key={view.board.players.length} view={view} />}
+      {view.board.bullOff ? <BullOff /> : view.board.winnerId ? <Summary board={view.board} /> : <Play key={view.board.players.length} view={view} />}
       {moment && (
         <div className="full moment" data-c={view.board.players[moment.playerIndex].color}>
           <DiscPicture />

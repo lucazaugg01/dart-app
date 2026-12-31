@@ -3,7 +3,7 @@ import { toBoard } from '../cast/protocol';
 import { useCast } from '../cast/useCast';
 import { changeConfig, createMatch, type Config, type Match } from '../core/game';
 import { defaultPlayers } from '../core/players';
-import { Game } from './Game';
+import { Game, newMatch } from './Game';
 import { Setup } from './Setup';
 import { loadConfig, loadMatch, saveConfig, saveMatch } from './storage';
 
@@ -42,7 +42,7 @@ export function App() {
       ) : match ? (
         <Game match={match} cast={cast} onChange={setMatch} onSettings={() => setDraft(match.config)} onQuit={() => setMatch(null)} />
       ) : (
-        <Setup config={config} cast={cast} onChange={setConfig} onDone={() => setMatch(createMatch(withNames(config)))} />
+        <Setup config={config} cast={cast} onChange={setConfig} onDone={() => setMatch(newMatch(withNames(config)))} />
       )}
     </main>
   );

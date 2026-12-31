@@ -9,6 +9,13 @@ export type Board = MatchState & Pick<Config, 'startScore' | 'setsToWin' | 'legs
 /** board ist null, solange kein Spiel läuft. */
 export type StateMessage = { type: 'state'; board: Board | null };
 
+/** Antwort des TV auf jeden Stand. So merkt das Handy, wenn auf dem TV noch eine alte Seite läuft. */
+export type VersionMessage = { type: 'version'; version: string };
+
+// Prüfsumme des Codes, wird beim Bauen eingesetzt (vite.config.ts).
+declare const __VERSION__: string;
+export const version = () => __VERSION__;
+
 export function toBoard(match: Match | null): Board | null {
   if (!match) return null;
   const { startScore, setsToWin, legsPerSet, palette } = match.config;

@@ -4,7 +4,7 @@ export const COLORS = ['blau', 'rot', 'gruen', 'violett', 'tuerkis', 'orange', '
 export type Color = (typeof COLORS)[number];
 
 /** Farbstil: jeder Spieler in seiner Farbe oder alles in einem Ton. */
-export const PALETTES = ['spieler', 'blau', 'rot', 'gruen', 'schiefer'] as const;
+export const PALETTES = ['spieler', ...COLORS, 'schiefer'] as const;
 export type Palette = (typeof PALETTES)[number];
 
 /** Eingabe auf dem Handy: Summe der Aufnahme oder jeder Dart einzeln. */

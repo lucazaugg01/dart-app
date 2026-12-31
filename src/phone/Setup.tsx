@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Cast } from '../cast/useCast';
 import type { Config } from '../core/game';
-import { addPlayer, COLORS, MAX_PLAYERS, type Color, type Palette, type Player } from '../core/players';
-import { CastIcon, Choice, RemoveIcon, Sheet } from './ui';
+import { addPlayer, COLORS, MAX_PLAYERS, type Color, type Player } from '../core/players';
+import { CastIcon, CastNotice, Choice, RemoveIcon, Sheet } from './ui';
 
 type Props = {
   config: Config; cast: Cast; onChange: (config: Config) => void; onDone: () => void;
@@ -14,7 +14,7 @@ const COLOR_NAMES: Record<Color | 'schiefer', string> = {
   blau: 'Blau', rot: 'Rot', gruen: 'Grün', violett: 'Violett', tuerkis: 'Türkis', orange: 'Orange', pink: 'Pink', grau: 'Grau',
   himmel: 'Himmel', weinrot: 'Weinrot', oliv: 'Oliv', braun: 'Braun', schiefer: 'Schiefer',
 };
-const MONO = ['blau', 'rot', 'gruen', 'schiefer'] as const;
+const MONO = [...COLORS, 'schiefer'] as const;
 
 function Stepper({ label, value, allowed, onChange }: { label: string; value: number; allowed: (value: number) => boolean; onChange: (value: number) => void }) {
   return (
@@ -35,6 +35,7 @@ function CastCard({ cast }: { cast: Cast }) {
         ? <button onClick={cast.connect}><CastIcon />{cast.status === 'connected' ? 'Mit TV verbunden' : 'Auf TV übertragen'}</button>
         : <p>{cast.status === 'loading' ? 'Chromecast wird gesucht …' : 'Kein Chromecast in diesem Browser. Öffne die App in Chrome auf dem Android-Handy.'}</p>}
       {cast.error && <p role="alert">{cast.error}</p>}
+      <CastNotice cast={cast} />
     </div>
   );
 }
@@ -117,7 +118,7 @@ export function Setup({ config, cast, onChange, onDone, running = false, allowed
           />
           {palette !== 'spieler' && (
             <div className="sws">
-              {MONO.map((color: Palette & keyof typeof COLOR_NAMES) => (
+              {MONO.map((color) => (
                 <button key={color} className="sw" data-c={color} aria-pressed={palette === color} onClick={() => set({ palette: color })}>{COLOR_NAMES[color]}</button>
               ))}
             </div>

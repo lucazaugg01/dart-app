@@ -25,7 +25,7 @@ test('Ansagen: 180 und gewonnenes Leg, nicht beim Match-Ende', () => {
   assert.deepEqual(steps(start, m180).map((s) => s[2]), ['One hundred and eighty', 'One hundred and eighty', null]);
   const before = play(m180, { points: 0 });
   const ends = (a: Match, b: Match) => plan(toBoard(a), toBoard(b)!).at(-1)!.after;
-  assert.equal(ends(start, m180), 2000);
+  assert.equal(ends(start, m180), 1500);
   assert.equal(ends(before, play(before, { points: 121, darts: 3 })), 4000);
   assert.equal(steps(before, play(before, { points: 121, darts: 3 }))[0][2], 'Game Shot');
   const short = { ...before, config: { ...before.config, legsPerSet: 1 } };

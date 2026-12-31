@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Cast } from '../cast/useCast';
 import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../core/darts';
-import { createMatch, endVisit, getState, play, throwDart, undo, type Match, type MatchState, type PlayerState, type Turn } from '../core/game';
-import { BackIcon, CastIcon, Choice, Sheet } from './ui';
+import { chooseFirst, createMatch, endVisit, getState, play, throwDart, undo, type Config, type Match, type MatchState, type PlayerState, type Turn } from '../core/game';
+import { BackIcon, CastIcon, CastNotice, Choice, Sheet } from './ui';
 
 type Props = { match: Match; cast: Cast; onChange: (match: Match) => void; onSettings: () => void; onQuit: () => void };
+
+/** Neues Spiel. Allein gibt es nichts auszubullen. */
+export const newMatch = (config: Config) => createMatch(config, config.players.length > 1 ? null : 0);
 
 /** Was passiert mit dieser Eingabe? ok: Enter ist möglich, error: Text in Rot. */
 function judge(entry: string, player: PlayerState): { text: string; ok?: boolean; error?: boolean; wins?: boolean } {
@@ -151,6 +154,17 @@ function DartInput({ state, onDart, onUndo, onNext }: { state: MatchState; onDar
   );
 }
 
+function BullOff({ state, onChoose }: { state: MatchState; onChoose: (index: number) => void }) {
+  return (
+    <div className="bulloff">
+      <h1>Ausbullen</h1>
+      <p>Alle werfen einen Dart aufs Bull. Wer war am nächsten?</p>
+      {state.players.map((p, i) => <button key={p.id} data-c={p.color} onClick={() => onChoose(i)}>{p.name}</button>)}
+      <button className="ghost" onClick={() => onChoose(0)}>Ohne Ausbullen, {state.players[0].name} beginnt</button>
+    </div>
+  );
+}
+
 // Kurz gesperrt: Die Knöpfe erscheinen dort, wo eben noch der letzte Dart getippt wurde.
 // Ein Doppeltipp würde sonst sofort ein neues Spiel starten und den Sieg löschen.
 function Won({ state, onAgain, onQuit }: { state: MatchState; onAgain: () => void; onQuit: () => void }) {
@@ -175,11 +189,11 @@ function Won({ state, onAgain, onQuit }: { state: MatchState; onAgain: () => voi
 export function Game({ match, cast, onChange, onSettings, onQuit }: Props) {
   const [entry, setEntry] = useState('');
   const [menu, setMenu] = useState(false);
-  const lastTurn = useRef(0);
+  const lastTurn = useRef(Date.now()); // auch der Tipp auf "Game on" zählt: Ein Doppeltipp soll niemanden wählen
   const state = getState(match);
   const player = state.players[state.activeIndex];
 
-  // Eine Aufnahme direkt nach der anderen ist ein Doppeltipp und zählt nicht.
+  // Eine Eingabe direkt nach der anderen ist ein Doppeltipp und zählt nicht.
   function commit(next: () => Match) {
     if (Date.now() - lastTurn.current < 400) return;
     lastTurn.current = Date.now();
@@ -195,14 +209,16 @@ export function Game({ match, cast, onChange, onSettings, onQuit }: Props) {
   function again() {
     setMenu(false);
     setEntry('');
-    onChange(createMatch(match.config));
+    lastTurn.current = Date.now();
+    onChange(newMatch(match.config));
   }
 
   return (
     <>
       <div className="ph">
-        <Header cast={cast} canUndo={match.turns.length > 0 || match.visit.length > 0 || entry !== ''} onUndo={back} onMenu={() => setMenu(true)} />
-        {state.winnerId ? <Won state={state} onAgain={again} onQuit={onQuit} /> : (
+        <Header cast={cast} canUndo={entry !== '' || undo(match) !== match && !state.bullOff} onUndo={back} onMenu={() => setMenu(true)} />
+        <CastNotice cast={cast} />
+        {state.bullOff ? <BullOff state={state} onChoose={(i) => commit(() => chooseFirst(match, i))} /> : state.winnerId ? <Won state={state} onAgain={again} onQuit={onQuit} /> : (
           <div className="scroll">
             <Status state={state} />
             {/* Neuer Schlüssel pro Aufnahme: Nachfrage und Treble-Wahl gelten nicht für den nächsten Spieler. */}
