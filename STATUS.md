@@ -124,12 +124,27 @@
 - Neue Farben waren am TV grau: Dort lief noch die alte Seite, sie bleibt offen, bis man die Verbindung trennt. Darum meldet
   der TV jetzt seine Version (Prüfsumme aus `vite.config.ts`), das Handy zeigt bei Unterschied «TV trennen» (`useCast.ts`).
   Nur mit nachgestelltem Chromecast geprüft, **am echten Gerät noch nicht**.
-- Dritte Rückmeldung umgesetzt, noch nicht veröffentlicht: Beim Ausbullen tippt man ab drei Spielern die ganze Reihenfolge an
+- Dritte Rückmeldung umgesetzt und veröffentlicht (Commit `8257ed3`): Beim Ausbullen tippt man ab drei Spielern die ganze Reihenfolge an
   (`chooseOrder` stellt die Spielerliste um). Vor dem Ausbullen läuft am TV ein Zeichentrick (Vorlage des Nutzers,
   `src/tv/BullOff.tsx`), gut 5 Sekunden, ohne Ton, bei jedem neuen Spiel ab zwei Spielern. 34 Tests, im Browser geprüft.
-  **Ob er auf dem alten Chromecast flüssig läuft, ist noch nicht geprüft.**
-- Noch nicht in der App: Cricket und 701 (im Entwurf gestaltet), Umfang mit dem Nutzer absprechen.
+  Auf dem alten Chromecast läuft er flüssig (vom Nutzer bestätigt).
+- Noch nicht in der App: 701 (im Entwurf gestaltet).
+
+## Cricket (Branch `claude/naechste-etappe-0fd15d`)
+- Mit dem Nutzer abgemacht: 15 bis 20 und Bull, Punkte für den Werfer, solange ein Gegner das Feld offen hat, Sieg mit allem
+  geschlossen und mindestens gleich vielen Punkten, keine Rundengrenze, jeden Dart einzeln eingeben. Kein Single/Double Out.
+- Etappen: 1 Spiellogik, 2 Handy, 3 TV (mit Ansage «Nine Marks»), 4 veröffentlichen und am Gerät testen.
+- Etappe 1 fertig: Regeln in `src/core/cricket.ts`, eingebaut in `src/core/game.ts` (`mode: 'cricket'` in den Einstellungen,
+  fehlt bei X01), Laden in `src/core/restore.ts`. Statistik zählt Treffer statt Punkte. 48 Tests, Build gut.
+- Etappe 2 fertig: Auswahl «Spiel» zuoberst beim Start (301, 501, Cricket), Eingabe in `src/phone/Game.tsx` (`DartInput`),
+  Zeichen `MarkIcon`. Wer alles geschlossen hat, aber zurückliegt, sieht die fehlenden Punkte. Im Browser bei
+  390×844 und 360×640 durchgespielt (2 und 4 Spieler), auch 501. **Auf dem Handy noch nicht.**
+- Offen zu Etappe 2: Auf dem Handy sieht man von den Gegnern nur die Punkte, nicht ihre Felder (zeigt später der TV).
+- Etappe 3 fertig: Tafel in `src/tv/Scoreboard.tsx` (`CricketPlay`), Zeichen neu gemeinsam in `src/MarkIcon.tsx`, Ansage
+  «Nine Marks» 1,5 s in `useBoardView.ts` (statt 180, auch wenn es 180 Punkte gibt), Match-Ende mit MPR und meisten Treffern.
+  49 Tests, im Browser bei 1920×1080 mit 1 bis 4 Spielern geprüft. **Am Chromecast noch nicht.**
+- Falls der Ton je wieder an ist: `clipFor` kennt Cricket noch nicht (würde Punkte ansagen).
 
 ## Nächster Schritt
-- Etappe 4: veröffentlichen, mit Handy und Chromecast testen, nachbessern.
+- Cricket Etappe 4: committen, veröffentlichen (Online-Stand davor: `8257ed3`), mit Handy und Chromecast testen.
 - Avatare (Testfigur aus Firefly) sind zurückgestellt.

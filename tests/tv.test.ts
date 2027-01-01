@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toBoard } from '../src/cast/protocol.ts';
+import type { Dart } from '../src/core/darts.ts';
 import { chooseOrder, createMatch, endVisit, play, throwDart, type Match } from '../src/core/game.ts';
 import { defaultPlayers } from '../src/core/players.ts';
 import { plan } from '../src/tv/useBoardView.ts';
@@ -44,4 +45,21 @@ test('Film vor dem Ausbullen: bei neuem Spiel, nicht nach Zurück', () => {
   assert.equal(intro(play(start, { points: 60 })), true); // Revanche oder Neustart
   assert.equal(intro(chooseOrder(open, [1, 0])), false);
   assert.equal(intro(null, true), false);
+});
+
+test('Cricket: Punkte zählen hoch, Nine Marks statt 180, Game Shot ohne Punkte', () => {
+  const cricket = createMatch({ ...start.config, mode: 'cricket' });
+  const visit = (m: Match, ...darts: Dart[]) => darts.reduce(throwDart, m);
+  const three = visit(cricket, 'T20', 'T20', 'T20');
+  assert.deepEqual(steps(visit(cricket, 'T20'), visit(cricket, 'T20', 'T20')), [[0, { from: 0, to: 60 }, null], [0, null, null]]);
+  assert.deepEqual(steps(cricket, visit(cricket, 'T20')), [[0, null, null]]); // nur geschlossen, keine Punkte
+  assert.deepEqual(steps(three, endVisit(three)).map((s) => s[2]), ['Nine Marks', 'Nine Marks', null]);
+  // Dreimal T20 auf die schon geschlossene 20 gibt 180 Punkte: auch das sind Nine Marks.
+  const again = visit(endVisit(visit(endVisit(three), '0')), 'T20', 'T20', 'T20');
+  assert.equal(toBoard(endVisit(again))!.last!.points, 180);
+  assert.equal(steps(again, endVisit(again))[0][2], 'Nine Marks');
+  const ready = visit(endVisit(visit(endVisit(visit(endVisit(visit(endVisit(three), '0')), 'T19', 'T18', 'T17')), '0')), 'T16', 'T15', 'D25');
+  const shot = visit(endVisit(visit(endVisit(ready), '0')), 'S25');
+  const [{ view }] = plan(toBoard(shot), toBoard(endVisit(shot))!);
+  assert.deepEqual([view.moment!.title, view.moment!.text], ['Game Shot', 'Spieler 1']);
 });

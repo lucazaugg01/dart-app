@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { Board } from '../cast/protocol';
 
 /** Ansage über das ganze Bild. */
-export type Moment = { title: string; text: string; playerIndex: number; long?: boolean }; // long: langer Titel (180), kleinere Schrift und kürzer zu sehen
+export type Moment = { title: string; text: string; playerIndex: number; ms: number; long?: boolean }; // ms: so lange zu sehen, long: langer Titel (180), kleinere Schrift
 export type Count = { from: number; to: number };
 /** Was der TV gerade zeigt. who: Spieler mit der breiten Seite, bleibt beim Herunterzählen beim Werfer. intro: Zeichentrick vor dem Ausbullen. */
 export type View = { board: Board; who: number; count: Count | null; moment: Moment | null; intro?: boolean };
 
 export const COUNT_MS = 700;
 const GAME_SHOT_MS = 4000;
-const MAX_SCORE_MS = 1500; // 180: kurz, weil das Leg weitergeht
+const MAX_SCORE_MS = 1500; // 180 und Nine Marks: kurz, weil das Leg weitergeht
 const COVERED_MS = 450; // so lange braucht die Ansage, bis sie das Bild ganz verdeckt
 
 const settled = (board: Board): View => ({ board, who: board.activeIndex, count: null, moment: null });
@@ -18,8 +18,12 @@ function momentFor({ last, players }: Board): Moment | null {
   if (!last) return null;
   const playerIndex = players.findIndex((p) => p.id === last.playerId);
   const { name } = players[playerIndex];
-  if (last.result === 'leg' || last.result === 'set') return { title: 'Game Shot', text: `${name} · ${last.points}`, playerIndex };
-  if (last.result === 'score' && last.points === 180) return { title: 'One hundred and eighty', text: name, playerIndex, long: true };
+  if (last.result === 'leg' || last.result === 'set') {
+    return { title: 'Game Shot', text: last.hits === undefined ? `${name} · ${last.points}` : name, playerIndex, ms: GAME_SHOT_MS };
+  }
+  // Bei Cricket zählen die Treffer: Dreimal T20 kann dort auch 180 Punkte geben.
+  if (last.hits === 9) return { title: 'Nine Marks', text: name, playerIndex, ms: MAX_SCORE_MS };
+  if (last.hits === undefined && last.result === 'score' && last.points === 180) return { title: 'One hundred and eighty', text: name, playerIndex, ms: MAX_SCORE_MS, long: true };
   return null;
 }
 
@@ -54,7 +58,7 @@ export function plan(before: Board | null, board: Board, calm = false): Step[] {
     return [
       { after: 0, view: { ...settled(before), moment } },
       { after: COVERED_MS, view: { ...settled(board), moment } },
-      { after: moment.long ? MAX_SCORE_MS : GAME_SHOT_MS, view: settled(board) },
+      { after: moment.ms, view: settled(board) },
     ];
   }
   if (calm || before.visit) return now; // einzelne Darts sind schon heruntergezählt

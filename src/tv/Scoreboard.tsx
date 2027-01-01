@@ -1,6 +1,8 @@
 import { memo, useLayoutEffect, useRef } from 'react';
 import type { Board } from '../cast/protocol';
-import { checkout } from '../core/darts';
+import { TARGETS } from '../core/cricket';
+import { checkout, dartLabel } from '../core/darts';
+import { MarkIcon } from '../MarkIcon';
 import { BullOff } from './BullOff';
 import { Disc, DiscPicture } from './Disc';
 import { COUNT_MS, useBoardView, type Count, type View } from './useBoardView';
@@ -14,7 +16,7 @@ function wayOf({ board, count }: View): string[] {
 }
 
 // Die grosse Zahl schreibt ihren Text selbst: Beim Herunterzählen muss React so nichts neu zeichnen.
-const Rest = memo(function Rest({ value, count }: { value: number; count: Count | null }) {
+const Rest = memo(function Rest({ value, count, className = 'big' }: { value: number; count: Count | null; className?: string }) {
   const element = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const show = (n: number) => { element.current!.textContent = String(n); };
@@ -34,7 +36,7 @@ const Rest = memo(function Rest({ value, count }: { value: number; count: Count 
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [value, count]);
-  return <div className="big" ref={element} />;
+  return <div className={className} ref={element} />;
 });
 
 function Won({ count, total }: { count: number; total: number }) {
@@ -77,7 +79,50 @@ function Play({ view }: { view: View }) {
   );
 }
 
+/** Cricket-Tafel: zu zweit stehen die Felder in der Mitte, sonst links. Der Werfer bekommt nur die kräftige Farbe. */
+function CricketPlay({ view }: { view: View }) {
+  const { board, who, count } = view;
+  const { players } = board;
+  const closedByAll = TARGETS.map((t) => players.every((p) => p.cricket!.marks[t] === 3));
+  const row = (i: number) => (closedByAll[i] ? 'row dead' : 'row');
+  const columns = players.map((p, i) => (
+    <section key={p.id} data-c={p.color} className={i === who ? 'col on' : 'col'}>
+      <div className="top">
+        <div className="who"><span>{p.name}</span>{i === board.starterIndex && <i />}</div>
+        <div className="sum-up">
+          <Rest className="pts" value={p.score} count={i === who ? count : null} />
+          <dl>
+            <div><dt>Legs</dt><dd><Won count={p.legs} total={board.legsPerSet} /></dd></div>
+            {board.setsToWin > 1 && <div><dt>Sets</dt><dd><Won count={p.sets} total={board.setsToWin} /></dd></div>}
+            <div><dt>MPR</dt><dd>{p.average.toFixed(1)}</dd></div>
+          </dl>
+        </div>
+      </div>
+      {/* Neuer Schlüssel pro Treffer: So springt nur das geänderte Zeichen kurz ins Bild. */}
+      {TARGETS.map((t, k) => <div key={t} className={row(k)}><MarkIcon key={p.cricket!.marks[t]} hits={p.cricket!.marks[t]} /></div>)}
+    </section>
+  ));
+  columns.splice(players.length === 2 ? 1 : 0, 0, (
+    <div key="nums" className="nums">
+      <div className="top" />
+      {TARGETS.map((t, k) => <div key={t} className={row(k)}><span>{t === 25 ? 'Bull' : t}</span></div>)}
+    </div>
+  ));
+  return (
+    <div className={`cr c${players.length}`}>
+      <div className="cols">{columns}</div>
+      <div className="thrown">
+        {[0, 1, 2].map((i) => {
+          const dart = board.visit?.darts[i];
+          return <span key={i} className={dart && 'hit'}>{dart && dartLabel(dart)}</span>;
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Summary({ board }: { board: Board }) {
+  const isCricket = board.players[0].cricket !== undefined;
   const winner = board.players.find((p) => p.id === board.winnerId)!;
   return (
     <div className="full sum" data-c={winner.color}>
@@ -85,7 +130,7 @@ function Summary({ board }: { board: Board }) {
       <small>Match gewonnen</small>
       <h1>{winner.name}</h1>
       <table>
-        <thead><tr><th>Spieler</th><th>Legs</th><th>Sets</th><th>Average</th><th>Beste Aufnahme</th></tr></thead>
+        <thead><tr><th>Spieler</th><th>Legs</th><th>Sets</th><th>{isCricket ? 'MPR' : 'Average'}</th><th>{isCricket ? 'Meiste Treffer' : 'Beste Aufnahme'}</th></tr></thead>
         <tbody>
           {board.players.map((p) => (
             <tr key={p.id} className={p === winner ? 'won' : ''}>
@@ -110,7 +155,7 @@ export function Scoreboard({ board }: { board: Board | null }) {
   const { moment } = view;
   return (
     <div className="tv" data-pal={view.board.palette}>
-      {view.board.bullOff ? <BullOff intro={view.intro === true} /> : view.board.winnerId ? <Summary board={view.board} /> : <Play key={view.board.players.length} view={view} />}
+      {view.board.bullOff ? <BullOff intro={view.intro === true} /> : view.board.winnerId ? <Summary board={view.board} /> : view.board.players[0].cricket ? <CricketPlay view={view} /> : <Play key={view.board.players.length} view={view} />}
       {moment && (
         <div className="full moment" data-c={view.board.players[moment.playerIndex].color}>
           <DiscPicture />

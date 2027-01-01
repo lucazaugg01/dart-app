@@ -36,6 +36,7 @@ header button::after, .step::after { content: ''; position: absolute; top: -5px;
 .line input::placeholder { color: var(--muted); opacity: 1; }
 .line input:focus-visible { outline-offset: -1px; }
 .dotb, .rm { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.dotb:disabled { opacity: 1; }
 .dotb i { width: 28px; height: 28px; border-radius: 50%; background: var(--act); border: 2px solid var(--foreground); }
 .rm { color: var(--muted); }
 .opt { width: 100%; height: 44px; padding: 0 10px 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
@@ -107,6 +108,15 @@ header button::after, .step::after { content: ''; position: absolute; top: -5px;
 .keys .bull { grid-column: span 2; }
 .keys .miss { grid-column: span 3; background: none; border: 1px solid var(--soft); }
 
+/* Cricket: nur die sieben Felder, mit Strich, Kreuz oder Kreis darunter. Grau: bei allen geschlossen. */
+.targets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.targets button { height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--secondary); font: 700 32px/1 var(--display); text-transform: uppercase; }
+.targets .mark { width: 28px; height: 28px; overflow: visible; }
+.targets .closed { color: var(--accent); }
+.targets button:disabled { opacity: 0.6; }
+.targets .dead, .targets .dead:disabled { opacity: 0.35; text-decoration: line-through; }
+.targets .miss { background: none; border: 1px solid var(--soft); font-size: 24px; }
+
 .won { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; text-align: center; }
 .won small { font: 700 15px var(--display); letter-spacing: 0.4em; margin-right: -0.4em; text-transform: uppercase; color: var(--accent); }
 .won h1 { font: 700 54px/1.05 var(--display); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; }
@@ -140,7 +150,8 @@ header button::after, .step::after { content: ''; position: absolute; top: -5px;
   .ph, .scroll { gap: 5px; }
   .now { min-height: 68px; padding: 4px 14px; } .now strong { font-size: 50px; }
   .others div { padding: 2px 12px; } .entry { height: 38px; } .entry strong { font-size: 36px; }
-  .quick, .pad, .keys { gap: 5px; }
+  .quick, .pad, .keys, .targets { gap: 5px; }
+  .targets button { height: 76px; gap: 6px; font-size: 28px; } .targets .mark { width: 24px; height: 24px; }
   .quick button { height: 32px; } .pad button { height: 44px; } .two button { height: 38px; }
   .slots div { height: 36px; } .keys button { height: 42px; } .two.next button { height: 48px; }
 }

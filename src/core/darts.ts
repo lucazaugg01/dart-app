@@ -17,6 +17,9 @@ export function dartPoints(dart: Dart): number {
   return dart === '0' ? 0 : { S: 1, D: 2, T: 3 }[dart[0] as 'S' | 'D' | 'T'] * Number(dart.slice(1));
 }
 
+/** So heisst ein Dart auf Handy und TV: 20, D20, T20, 25, Bull oder Miss. */
+export const dartLabel = (dart: Dart) => (dart === '0' ? 'Miss' : dart === 'D25' ? 'Bull' : dart[0] === 'S' ? dart.slice(1) : dart);
+
 /** Kleinste Anzahl Darts, mit der genau diese Punkte als Finish möglich sind, sonst null. */
 export function minFinishDarts(points: number, out: Out): 1 | 2 | 3 | null {
   const last = out === 'double' ? doubles : darts.filter((d) => d > 0);

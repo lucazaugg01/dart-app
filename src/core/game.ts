@@ -1,8 +1,10 @@
+import { followCricket, noMarks, type Marks } from './cricket.ts';
 import { dartPoints, isDart, isPossibleTurn, minFinishDarts, type Dart, type Out } from './darts.ts';
 import type { Palette, Player } from './players.ts';
 
 export type Config = {
-  startScore: 301 | 501;
+  mode?: 'cricket'; // fehlt bei X01 (301/501), so bleiben gespeicherte Spiele gültig
+  startScore: 301 | 501; // bei Cricket ohne Bedeutung
   legsPerSet: number;
   setsToWin: number;
   players: Player[];
@@ -12,6 +14,7 @@ export type Config = {
 /**
  * Eine Aufnahme. darts zählt nur, wenn sie das Leg beendet.
  * bust: von Hand gemeldet, z. B. auf 0 ohne Doppel. thrown: die Darts, falls einzeln eingegeben.
+ * Bei Cricket ist thrown immer dabei, points sind die dazugewonnenen Punkte.
  * out: Regel beim Eintragen, setzt play(). So ändert ein Wechsel mitten im Spiel nichts an früheren Aufnahmen.
  */
 export type Turn = { points: number; darts?: 1 | 2 | 3; bust?: true; thrown?: Dart[]; out?: Out };
@@ -22,13 +25,14 @@ export type Turn = { points: number; darts?: 1 | 2 | 3; bust?: true; thrown?: Da
 // first ist der Spieler, der das erste Leg anwirft (Position in der Liste). null: Es wird noch ausgebullt.
 export type Match = { config: Config; first: number | null; turns: Turn[]; visit: Dart[] };
 
-/** Stand der laufenden Aufnahme. Bei bust gilt wieder der Rest von vorher. */
-export type Visit = { darts: Dart[]; rest: number; points: number; result: 'open' | 'bust' | 'win' };
+/** Stand der laufenden Aufnahme. Bei bust gilt wieder der Rest von vorher. Bei Cricket ist rest der neue Punktestand, hits sind die Treffer. */
+export type Visit = { darts: Dart[]; rest: number; points: number; result: 'open' | 'bust' | 'win'; hits?: number };
 
 export type TurnResult = 'score' | 'bust' | 'leg' | 'set' | 'match';
 
+// Bei Cricket zählen highest, average und lastScore Treffer statt Punkte; average ist also Treffer pro Aufnahme (MPR).
 export type PlayerState = Player & {
-  score: number;
+  score: number; // Rest, bei Cricket die Punkte
   legs: number; // im laufenden Set
   legsWon: number; // im ganzen Spiel
   sets: number;
@@ -36,6 +40,7 @@ export type PlayerState = Player & {
   average: number;
   legDarts: number; // geworfene Darts im laufenden Leg
   lastScore: number | 'bust' | null; // letzte Aufnahme im laufenden Leg
+  cricket?: { marks: Marks }; // nur bei Cricket: Treffer pro Feld im laufenden Leg
 };
 
 export type MatchState = {
@@ -44,7 +49,7 @@ export type MatchState = {
   starterIndex: number; // hat das laufende Leg angeworfen
   bullOff: boolean; // es ist noch offen, wer beginnt
   winnerId: string | null;
-  last: { playerId: string; points: number; result: TurnResult } | null;
+  last: { playerId: string; points: number; result: TurnResult; hits?: number } | null; // hits nur bei Cricket
   visit: Visit | null; // läuft gerade Dart für Dart; Rest und letzte Aufnahme des Werfers sind schon angepasst
 };
 
@@ -73,6 +78,7 @@ export function completeOrder(picked: number[], count: number): number[] {
 
 /** true, wenn diese Punkte das Leg beenden können; dann braucht play() die Dartzahl oder bust. */
 export function isFinishAttempt(match: Match, points: number): boolean {
+  if (match.config.mode === 'cricket') return false;
   const player = thrower(match);
   return points === player.score && minFinishDarts(points, player.out) !== null;
 }
@@ -87,6 +93,7 @@ function thrower(match: Match): PlayerState {
 export function play(match: Match, turn: Turn): Match {
   if (match.first === null) throw new Error('Es ist noch offen, wer beginnt.');
   if (getState(match).winnerId) throw new Error('Das Spiel ist schon beendet.');
+  if (match.config.mode === 'cricket') return playCricket(match, turn.thrown ?? []);
   if (!Number.isInteger(turn.points) || !isPossibleTurn(turn.points)) {
     throw new Error(`${turn.points} Punkte sind mit drei Darts nicht möglich.`);
   }
@@ -100,7 +107,15 @@ export function play(match: Match, turn: Turn): Match {
   return { ...match, turns: [...match.turns, { ...turn, out }], visit: [] };
 }
 
-/** Verfolgt eine Aufnahme Dart für Dart. */
+/** Cricket kennt nur einzelne Darts, die Punkte ergeben sich daraus. */
+function playCricket(match: Match, thrown: Dart[]): Match {
+  if (!thrown.length || thrown.length > 3 || !thrown.every(isDart)) throw new Error('Bei Cricket braucht es ein bis drei einzelne Darts.');
+  const { darts, points } = getState({ ...match, visit: thrown }).visit!;
+  if (darts.length < thrown.length) throw new Error('Nach dem Sieg zählt kein Dart mehr.');
+  return { ...match, turns: [...match.turns, { points, thrown }], visit: [] };
+}
+
+/** Verfolgt eine Aufnahme Dart für Dart (X01). */
 export function follow(rest: number, darts: Dart[], out: Out): Visit {
   let points = 0;
   for (const dart of darts) {
@@ -136,10 +151,11 @@ export function endVisit(match: Match): Match {
 export function changeConfig(match: Match, config: Config): Match | null {
   const standing = (m: Match) => {
     const { players, activeIndex, winnerId } = getState({ ...m, visit: [] });
-    return JSON.stringify([players.map((p) => [p.id, p.score, p.legs, p.sets, p.legsWon]), activeIndex, winnerId]);
+    return JSON.stringify([players.map((p) => [p.id, p.score, p.legs, p.sets, p.legsWon, p.cricket]), activeIndex, winnerId]);
   };
   const changed = { ...match, config };
-  return config.startScore === match.config.startScore && standing(changed) === standing(match) ? changed : null;
+  const sameGame = config.mode === match.config.mode && config.startScore === match.config.startScore;
+  return sameGame && standing(changed) === standing(match) ? changed : null;
 }
 
 /** Nimmt den letzten Dart zurück, wenn einzeln eingegeben wurde, sonst die letzte Aufnahme, ganz am Anfang die Wahl nach dem Ausbullen. */
@@ -150,29 +166,50 @@ export function undo(match: Match): Match {
 }
 
 export function getState({ config, first, turns, visit: darts }: Match): MatchState {
+  const isCricket = config.mode === 'cricket';
+  const startScore: number = isCricket ? 0 : config.startScore;
+  const newCricket = () => (isCricket ? { cricket: { marks: noMarks() } } : {});
+  // points und darts sind Summen über das ganze Spiel für den Average, bei Cricket in Treffern.
   const players = config.players.map((p) => ({
-    ...p, score: config.startScore as number, legs: 0, legsWon: 0, sets: 0, highest: 0, average: 0, points: 0, darts: 0, legDarts: 0, lastScore: null as PlayerState['lastScore'],
+    ...p, ...newCricket() as Pick<PlayerState, 'cricket'>, score: startScore, legs: 0, legsWon: 0, sets: 0, highest: 0, average: 0, points: 0, darts: 0, legDarts: 0, lastScore: null as PlayerState['lastScore'],
   }));
   let activeIndex = first ?? 0;
   let legsPlayed = 0;
   let winnerId: string | null = null;
   let last: MatchState['last'] = null;
 
+  const throwCricket = (darts: Dart[]) => {
+    const side = (p: (typeof players)[number]) => ({ score: p.score, marks: p.cricket!.marks });
+    const player = players[activeIndex];
+    const { darts: counted, marks, score, hits, won } = followCricket(side(player), players.filter((p) => p !== player).map(side), darts);
+    const points = score - player.score;
+    player.score = score;
+    player.cricket = { marks };
+    player.lastScore = hits;
+    return { darts: counted, points, hits, won };
+  };
+
   for (const turn of turns) {
     const player = players[activeIndex];
+    const hit = isCricket ? throwCricket(turn.thrown!) : null;
     const rest = player.score - turn.points;
     const out = turn.out ?? player.out;
-    const finished = !turn.bust && rest === 0 && minFinishDarts(turn.points, out) !== null;
-    const bust = turn.bust || rest < 0 || (rest === 0 && !finished) || (out === 'double' && rest === 1);
+    const finished = hit ? hit.won : !turn.bust && rest === 0 && minFinishDarts(turn.points, out) !== null;
+    const bust = !hit && (turn.bust || rest < 0 || (rest === 0 && !finished) || (out === 'double' && rest === 1));
 
-    const thrown = finished ? turn.darts! : 3;
+    const thrown = finished ? (hit ? hit.darts.length : turn.darts!) : 3;
     player.darts += thrown;
     player.legDarts += thrown;
-    player.lastScore = bust ? 'bust' : turn.points;
-    if (!bust) {
-      player.points += turn.points;
-      player.highest = Math.max(player.highest, turn.points);
-      player.score = rest;
+    if (hit) {
+      player.points += hit.hits;
+      player.highest = Math.max(player.highest, hit.hits);
+    } else {
+      player.lastScore = bust ? 'bust' : turn.points;
+      if (!bust) {
+        player.points += turn.points;
+        player.highest = Math.max(player.highest, turn.points);
+        player.score = rest;
+      }
     }
 
     let result: TurnResult = bust ? 'bust' : 'score';
@@ -189,13 +226,14 @@ export function getState({ config, first, turns, visit: darts }: Match): MatchSt
         }
       }
     }
-    last = { playerId: player.id, points: turn.points, result };
+    last = { playerId: player.id, points: turn.points, result, ...(hit && { hits: hit.hits }) };
 
     if (finished && !winnerId) {
       // Neues Leg: alle starten neu, der Anwurf wechselt. Nach einem Set beginnen die Legs bei 0.
       legsPlayed += 1;
       for (const p of players) {
-        p.score = config.startScore;
+        Object.assign(p, newCricket());
+        p.score = startScore;
         p.legDarts = 0;
         p.lastScore = null;
         if (result === 'set') p.legs = 0;
@@ -209,9 +247,14 @@ export function getState({ config, first, turns, visit: darts }: Match): MatchSt
   let visit: Visit | null = null;
   if (darts.length && !winnerId) {
     const player = players[activeIndex];
-    visit = follow(player.score, darts, player.out);
-    player.score = visit.rest;
-    player.lastScore = visit.result === 'bust' ? 'bust' : visit.points;
+    if (isCricket) {
+      const { darts: thrown, points, hits, won } = throwCricket(darts);
+      visit = { darts: thrown, rest: player.score, points, hits, result: won ? 'win' : 'open' };
+    } else {
+      visit = follow(player.score, darts, player.out);
+      player.score = visit.rest;
+      player.lastScore = visit.result === 'bust' ? 'bust' : visit.points;
+    }
   }
 
   return {
