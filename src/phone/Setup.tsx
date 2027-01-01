@@ -6,7 +6,7 @@ import { CastIcon, CastNotice, Choice, RemoveIcon, Sheet } from './ui';
 
 type Props = {
   config: Config; cast: Cast; onChange: (config: Config) => void; onDone: () => void;
-  running?: boolean; // während eines Spiels: Startpunkte und Anzahl Spieler sind fest
+  running?: boolean; // während eines Spiels: Spielart und Anzahl Spieler sind fest
   allowed?: (config: Config) => boolean; // würde diese Einstellung den Spielstand unverändert lassen?
 };
 
@@ -60,13 +60,17 @@ function PlayerSheet({ player, name, config, onChange, onAll, onClose }: {
           </div>
         </>
       )}
-      <div className="lab">Out</div>
-      <Choice label="Out" value={player.out} options={[['double', 'Double Out'], ['single', 'Single Out']]} onChange={(out) => onChange({ out })} />
-      <p className="hint">{player.out === 'double' ? 'Letzter Dart muss ein Doppel sein' : 'Letzter Dart darf jedes Feld sein'}</p>
-      <div className="lab">Eingabe</div>
-      <Choice label="Eingabe" value={player.input} options={[['total', 'Gesamtscore'], ['darts', 'Einzelne Darts']]} onChange={(input) => onChange({ input })} />
-      <p className="hint">{player.input === 'total' ? 'Summe der drei Darts eintippen, z. B. 85' : 'Jeden Dart antippen, z. B. T20, 19, D8'}</p>
-      {config.players.length > 1 && <button className="sec" onClick={onAll}>Out und Eingabe für alle übernehmen</button>}
+      {config.mode !== 'cricket' && (
+        <>
+          <div className="lab">Out</div>
+          <Choice label="Out" value={player.out} options={[['double', 'Double Out'], ['single', 'Single Out']]} onChange={(out) => onChange({ out })} />
+          <p className="hint">{player.out === 'double' ? 'Letzter Dart muss ein Doppel sein' : 'Letzter Dart darf jedes Feld sein'}</p>
+          <div className="lab">Eingabe</div>
+          <Choice label="Eingabe" value={player.input} options={[['total', 'Gesamtscore'], ['darts', 'Einzelne Darts']]} onChange={(input) => onChange({ input })} />
+          <p className="hint">{player.input === 'total' ? 'Summe der drei Darts eintippen, z. B. 85' : 'Jeden Dart antippen, z. B. T20, 19, D8'}</p>
+          {config.players.length > 1 && <button className="sec" onClick={onAll}>Out und Eingabe für alle übernehmen</button>}
+        </>
+      )}
       <button className="cta" onClick={onClose}>Fertig</button>
     </Sheet>
   );
@@ -78,6 +82,7 @@ export function Setup({ config, cast, onChange, onDone, running = false, allowed
   const set = (change: Partial<Config>) => onChange({ ...config, ...change });
   const setPlayer = (id: string, change: Partial<Player>) => set({ players: players.map((p) => (p.id === id ? { ...p, ...change } : p)) });
   const nameOf = (p: Player) => p.name.trim() || `Spieler ${players.indexOf(p) + 1}`;
+  const isCricket = config.mode === 'cricket'; // hat weder Out noch Eingabeart
   const edited = players.find((p) => p.id === editing);
 
   return (
@@ -85,11 +90,22 @@ export function Setup({ config, cast, onChange, onDone, running = false, allowed
       <div className="ph">
         <header><b>Oche</b></header>
         <div className="scroll">
+          {!running && (
+            <>
+              <div className="lab">Spiel</div>
+              <Choice
+                label="Spiel"
+                value={isCricket ? 'cricket' : config.startScore}
+                options={[[301, '301'], [501, '501'], ['cricket', 'Cricket']]}
+                onChange={(game) => set(game === 'cricket' ? { mode: game } : { mode: undefined, startScore: game })}
+              />
+            </>
+          )}
           <div className="lab">Spieler</div>
           {players.map((player, i) => (
             <div key={player.id} className="pl">
               <div className="line">
-                <button className="dotb" data-c={player.color} aria-label={`${nameOf(player)}: Farbe ${COLOR_NAMES[palette === 'spieler' ? player.color : palette]}`} onClick={() => setEditing(player.id)}><i /></button>
+                <button className="dotb" data-c={player.color} aria-label={`${nameOf(player)}: Farbe ${COLOR_NAMES[palette === 'spieler' ? player.color : palette]}`} disabled={isCricket && palette !== 'spieler'} onClick={() => setEditing(player.id)}><i /></button>
                 <input
                   aria-label={`Name von Spieler ${i + 1}`}
                   placeholder={`Spieler ${i + 1}`}
@@ -102,9 +118,11 @@ export function Setup({ config, cast, onChange, onDone, running = false, allowed
                 />
                 {!running && <button className="rm" aria-label={`${nameOf(player)} entfernen`} disabled={players.length === 1} onClick={() => set({ players: players.filter((p) => p !== player) })}><RemoveIcon /></button>}
               </div>
-              <button className="opt" onClick={() => setEditing(player.id)}>
-                <span>{player.out === 'double' ? 'Double Out' : 'Single Out'} · {player.input === 'darts' ? 'Einzelne Darts' : 'Gesamtscore'}</span><b>Ändern</b>
-              </button>
+              {!isCricket && (
+                <button className="opt" onClick={() => setEditing(player.id)}>
+                  <span>{player.out === 'double' ? 'Double Out' : 'Single Out'} · {player.input === 'darts' ? 'Einzelne Darts' : 'Gesamtscore'}</span><b>Ändern</b>
+                </button>
+              )}
             </div>
           ))}
           {!running && <button className="add" disabled={players.length === MAX_PLAYERS} onClick={() => set({ players: addPlayer(players) })}>+ Spieler hinzufügen</button>}
@@ -124,15 +142,10 @@ export function Setup({ config, cast, onChange, onDone, running = false, allowed
             </div>
           )}
 
-          {running ? <div className="lab">Spiel</div> : (
-            <>
-              <div className="lab">Startpunkte</div>
-              <Choice label="Startpunkte" value={config.startScore} options={[[301, '301'], [501, '501']]} onChange={(startScore) => set({ startScore })} />
-            </>
-          )}
+          <div className="lab">Länge</div>
           <Stepper label="Legs pro Set" value={config.legsPerSet} allowed={(legsPerSet) => allowed({ ...config, legsPerSet })} onChange={(legsPerSet) => set({ legsPerSet })} />
           <Stepper label="Sets zum Sieg" value={config.setsToWin} allowed={(setsToWin) => allowed({ ...config, setsToWin })} onChange={(setsToWin) => set({ setsToWin })} />
-          {running && <p className="note">Der Spielstand bleibt erhalten. Grau ist, was nicht mehr dazu passt. Startpunkte und Anzahl Spieler änderst du mit einem neuen Spiel.</p>}
+          {running && <p className="note">Der Spielstand bleibt erhalten. Grau ist, was nicht mehr dazu passt. Spielart und Anzahl Spieler änderst du mit einem neuen Spiel.</p>}
           <CastCard cast={cast} />
         </div>
         <button className="cta" onClick={onDone}>{running ? 'Weiterspielen' : 'Game on'}</button>

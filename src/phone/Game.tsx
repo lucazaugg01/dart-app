@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Cast } from '../cast/useCast';
-import { checkout, isPossibleTurn, minFinishDarts, type Dart } from '../core/darts';
+import { MarkIcon } from '../MarkIcon';
+import { TARGETS, type Target } from '../core/cricket';
+import { checkout, dartLabel, isPossibleTurn, minFinishDarts, type Dart } from '../core/darts';
 import { chooseOrder, completeOrder, createMatch, endVisit, getState, play, throwDart, undo, type Config, type Match, type MatchState, type PlayerState, type Turn } from '../core/game';
 import { BackIcon, CastIcon, CastNotice, Choice, Sheet } from './ui';
 
@@ -38,11 +40,26 @@ function Header({ cast, canUndo, onUndo, onMenu }: { cast: Cast; canUndo: boolea
   );
 }
 
+/** Durchschnitt: Punkte bei X01, Treffer pro Aufnahme bei Cricket. */
+const averageOf = (p: PlayerState) => `${p.cricket ? 'MPR' : 'Average'} ${p.average.toFixed(1)}`;
+
+/** Kleiner Text unter der grossen Zahl. */
+function noteFor({ players, activeIndex, visit }: MatchState): string | null {
+  const { cricket, score } = players[activeIndex];
+  if (!cricket) return visit && `${visit.points} geworfen`;
+  if (visit?.result === 'win') return 'Leg gewonnen';
+  const behind = Math.max(...players.map((p) => p.score)) - score;
+  // Alles geschlossen und trotzdem nicht gewonnen: Es fehlen Punkte.
+  if (behind > 0 && TARGETS.every((t) => cricket.marks[t] === 3)) return `Noch ${behind} zum Sieg`;
+  return visit ? `${visit.hits} Treffer` : 'Punkte';
+}
+
 /** Der Werfer gross, die anderen klein, dazu der Checkout-Vorschlag oder eine Meldung. */
 function Status({ state }: { state: MatchState }) {
   const { players, activeIndex, visit } = state;
   const player = players[activeIndex];
-  const way = visit && visit.result !== 'open' ? null : checkout(player.score, player.out);
+  const way = player.cricket || (visit && visit.result !== 'open') ? null : checkout(player.score, player.out);
+  const note = noteFor(state);
   const possible = way && player.score <= 170 && way.length <= 3 - (visit?.darts.length ?? 0);
   return (
     <>
@@ -50,15 +67,17 @@ function Status({ state }: { state: MatchState }) {
         <div>
           <small>Am Wurf</small>
           <h1>{player.name}</h1>
-          <p>Average {player.average.toFixed(1)} · {player.legs} {player.legs === 1 ? 'Leg' : 'Legs'} · {player.out === 'double' ? 'Double' : 'Single'} Out</p>
+          <p>{averageOf(player)} · {player.legs} {player.legs === 1 ? 'Leg' : 'Legs'}{!player.cricket && ` · ${player.out === 'double' ? 'Double' : 'Single'} Out`}</p>
         </div>
-        <strong>{player.score}{visit && <span>{visit.points} geworfen</span>}</strong>
+        <strong>{player.score}{note && <span>{note}</span>}</strong>
       </div>
-      <div className="chips" role="status">
-        {visit?.result === 'bust' && <em className="error">Bust, der Rest bleibt stehen</em>}
-        {visit?.result === 'win' && <em>Leg gewonnen</em>}
-        {possible && way.map((dart, i) => <span key={i}>{dart}</span>)}
-      </div>
+      {!player.cricket && (
+        <div className="chips" role="status">
+          {visit?.result === 'bust' && <em className="error">Bust, der Rest bleibt stehen</em>}
+          {visit?.result === 'win' && <em>Leg gewonnen</em>}
+          {possible && way.map((dart, i) => <span key={i}>{dart}</span>)}
+        </div>
+      )}
       {players.length > 1 && (
         <div className="others">
           {players.map((p, i) => i !== activeIndex && <div key={p.id} data-c={p.color}><span>{p.name}</span>{p.score}</div>)}
@@ -124,11 +143,11 @@ function TotalInput({ player, entry, onEntry, onTurn }: { player: PlayerState; e
   );
 }
 
-const dartLabel = (dart: Dart) => (dart === '0' ? 'Miss' : dart === 'D25' ? 'Bull' : dart[0] === 'S' ? dart.slice(1) : dart);
-
 function DartInput({ state, onDart, onUndo, onNext }: { state: MatchState; onDart: (dart: Dart) => void; onUndo: () => void; onNext: () => void }) {
   const [ring, setRing] = useState<'S' | 'D' | 'T'>('S');
-  const { visit } = state;
+  const { players, activeIndex, visit } = state;
+  const { cricket } = players[activeIndex];
+  const closedByAll = (t: Target) => players.every((p) => p.cricket!.marks[t] === 3);
   const darts = visit?.darts ?? [];
   const full = darts.length === 3 || (visit !== null && visit.result !== 'open');
   function hit(dart: Dart) {
@@ -141,11 +160,22 @@ function DartInput({ state, onDart, onUndo, onNext }: { state: MatchState; onDar
         {[0, 1, 2].map((i) => (darts[i] ? <div key={i} className="full">{dartLabel(darts[i])}</div> : <div key={i}>Dart {i + 1}</div>))}
       </div>
       <Choice label="Single, Double oder Treble" value={ring} options={[['S', 'Single'], ['D', 'Double'], ['T', 'Treble']]} disabled={full ? ['S', 'D', 'T'] : []} onChange={setRing} />
-      <div className="keys">
-        {Array.from({ length: 20 }, (_, i) => <button key={i} disabled={full} onClick={() => hit(`${ring}${i + 1}`)}>{i + 1}</button>)}
-        <button className="bull" disabled={full || ring === 'T'} onClick={() => hit(`${ring}25`)}>{ring === 'D' ? 'Bull' : '25'}</button>
-        <button className="miss" disabled={full} onClick={() => hit('0')}>Miss</button>
-      </div>
+      {cricket ? (
+        <div className="targets">
+          {TARGETS.map((t) => (
+            <button key={t} className={closedByAll(t) ? 'dead' : ''} disabled={full || (t === 25 && ring === 'T')} onClick={() => hit(`${ring}${t}`)}>
+              {t === 25 ? 'Bull' : t}<MarkIcon hits={cricket.marks[t]} />
+            </button>
+          ))}
+          <button className="miss" disabled={full} onClick={() => hit('0')}>Miss</button>
+        </div>
+      ) : (
+        <div className="keys">
+          {Array.from({ length: 20 }, (_, i) => <button key={i} disabled={full} onClick={() => hit(`${ring}${i + 1}`)}>{i + 1}</button>)}
+          <button className="bull" disabled={full || ring === 'T'} onClick={() => hit(`${ring}25`)}>{ring === 'D' ? 'Bull' : '25'}</button>
+          <button className="miss" disabled={full} onClick={() => hit('0')}>Miss</button>
+        </div>
+      )}
       <div className="two next">
         <button disabled={!darts.length} onClick={onUndo}>Dart zurück</button>
         <button className="enter" disabled={!darts.length} onClick={onNext}>{visit?.result === 'win' ? 'Leg beenden' : 'Nächster Spieler'}</button>
@@ -185,7 +215,7 @@ function Won({ state, onAgain, onQuit }: { state: MatchState; onAgain: () => voi
     <div className="won">
       <small>Match</small>
       <h1>{winner.name}</h1>
-      <p>{legs.join(' : ')} Legs · Average {winner.average.toFixed(1)}</p>
+      <p>{legs.join(' : ')} Legs · {averageOf(winner)}</p>
       <button className="cta" disabled={locked} onClick={onAgain}>Revanche</button>
       <button className="sec" disabled={locked} onClick={onQuit}>Neues Spiel einrichten</button>
     </div>
@@ -241,7 +271,7 @@ export function Game({ match, cast, onChange, onSettings, onQuit }: Props) {
           <div className="scroll">
             <Status state={state} />
             {/* Neuer Schlüssel pro Aufnahme: Nachfrage und Treble-Wahl gelten nicht für den nächsten Spieler. */}
-            {player.input === 'darts'
+            {player.cricket || player.input === 'darts'
               ? <DartInput key={match.turns.length} state={state} onDart={(dart) => onChange(throwDart(match, dart))} onUndo={back} onNext={() => commit(() => endVisit(match))} />
               : <TotalInput key={match.turns.length} player={player} entry={entry} onEntry={setEntry} onTurn={(turn) => commit(() => play(match, turn))} />}
           </div>

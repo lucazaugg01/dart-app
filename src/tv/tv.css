@@ -55,6 +55,41 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #000;
 .chips { display: flex; justify-content: center; height: calc(var(--chip) * 1.6); margin: 1.6rem -0.35rem 0; }
 .chips span { flex: 1; max-width: 33.3%; margin: 0 0.35rem; font-size: var(--chip); line-height: 1.6; font-weight: 700; text-align: center; background: var(--accent); color: var(--accent-fg); border-radius: 0.3rem; }
 
+/* ---------- Cricket: gleich breite Spalten, nichts verschiebt sich. Nur die Farbe des Werfers wird eingeblendet. ---------- */
+.cr { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.c1, .c2 { --name: 4.6rem; --pts: 8.8rem; --meta: 2.2rem; --dot: 1.7rem; --pad: 2.4rem; --num: 12rem; }
+.c3 { --name: 3.8rem; --pts: 8rem; --meta: 1.9rem; --dot: 1.3rem; --pad: 1.8rem; --num: 11rem; }
+.c4 { --name: 3.2rem; --pts: 6.8rem; --meta: 1.7rem; --dot: 1rem; --pad: 1.4rem; --num: 10rem; }
+.cols { display: flex; justify-content: center; height: 50.05rem; }
+.col { position: relative; flex: 1; min-width: 0; background: var(--card); }
+.c1 .col { max-width: 50rem; margin-right: 12rem; }
+.col + .col { border-left: 0.35rem solid var(--background); }
+.col::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--act); opacity: 0; transition: opacity 0.4s ease-in-out; }
+.col.on::before { opacity: 1; }
+.col > * { position: relative; }
+.top { height: 14rem; padding: 1.2rem var(--pad) 0; }
+.cr .who { width: auto; }
+.sum-up { display: flex; align-items: center; justify-content: space-between; height: 6.4rem; }
+.pts { font-size: var(--pts); line-height: 0.8; font-weight: 700; letter-spacing: -0.015em; opacity: 0.62; transition: opacity 0.4s ease-in-out; }
+.on .pts { opacity: 1; }
+.cr dl { margin: 0; font-size: var(--meta); }
+.cr dl div { display: flex; align-items: center; justify-content: flex-end; height: 1.2em; }
+.cr dt { margin-right: 0.6em; font-size: 0.85em; font-weight: 500; letter-spacing: 0.09em; color: var(--label); }
+.cr dd { margin: 0; min-width: 2.6em; }
+.nums { flex: none; width: var(--num); }
+.row { display: flex; align-items: center; justify-content: center; height: 5.15rem; }
+.col .row { border-top: 0.1rem solid rgb(236 231 218 / 0.12); }
+.row .mark { width: 4.2rem; height: 4.2rem; overflow: visible; animation: mark 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.row .closed { color: var(--accent); }
+.dead > * { opacity: 0.3; }
+.nums .row { font-size: 5rem; font-weight: 700; }
+.c3 .nums .row, .c4 .nums .row { font-size: 4.4rem; } /* Bull braucht Abstand zum Bildrand */
+.nums .row span { position: relative; }
+.nums .dead span::after { content: ''; position: absolute; left: -0.2em; right: -0.2em; top: 50%; height: 0.35rem; margin-top: -0.17rem; background: var(--foreground); transform: rotate(-4deg); }
+.thrown { display: flex; align-items: center; justify-content: center; height: 6.2rem; }
+.thrown span { width: 11rem; height: 4.4rem; margin: 0 0.5rem; border: 0.15rem dashed rgb(236 231 218 / 0.25); border-radius: 0.5rem; font-size: 3.4rem; line-height: 4.1rem; text-align: center; }
+.thrown .hit { border: 0.15rem solid var(--foreground); }
+
 /* ---------- Ansage, Match-Ende, Warteschirm ---------- */
 .full { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center; background: var(--card); }
 .full > * { position: relative; }
@@ -122,9 +157,10 @@ html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #000;
 @keyframes shake { 20% { transform: translate(-0.5rem, 0.25rem); } 40% { transform: translate(0.44rem, -0.31rem); } 60% { transform: translate(-0.31rem, 0.19rem); } 80% { transform: translate(0.19rem, -0.13rem); } }
 @keyframes cut { from { transform: translateX(-100%); } }
 @keyframes uncut { from { transform: translateX(100%); } }
+@keyframes mark { from { opacity: 0; transform: scale(1.6); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.96); } }
 @media (prefers-reduced-motion: reduce) {
   .tv *, .tv *::before { transition: none !important; }
-  .pop { animation: none; }
+  .pop, .row .mark { animation: none; }
 }

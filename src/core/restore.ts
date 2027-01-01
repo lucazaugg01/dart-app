@@ -5,8 +5,9 @@ import { COLORS, MAX_PLAYERS, newPlayer, PALETTES, type Player } from './players
 /** Prüft gespeicherte Einstellungen. Unbrauchbares ergibt null. Früher galt Out für alle Spieler (config.out). */
 export function restoreConfig(config: any): Config | null {
   try {
-    const { startScore, legsPerSet, setsToWin, palette } = config;
+    const { mode, startScore, legsPerSet, setsToWin, palette } = config;
     const count = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
+    if (mode !== undefined && mode !== 'cricket') return null;
     if (![301, 501].includes(startScore) || !count(legsPerSet) || !count(setsToWin)) return null;
     if (!config.players.length || config.players.length > MAX_PLAYERS) return null;
     const players = config.players.map((p: any, i: number): Player => {
@@ -20,7 +21,7 @@ export function restoreConfig(config: any): Config | null {
         input: p.input === 'darts' ? 'darts' : 'total',
       };
     });
-    return { startScore, legsPerSet, setsToWin, players, palette: PALETTES.includes(palette) ? palette : 'spieler' };
+    return { ...(mode && { mode }), startScore, legsPerSet, setsToWin, players, palette: PALETTES.includes(palette) ? palette : 'spieler' };
   } catch {
     return null;
   }
